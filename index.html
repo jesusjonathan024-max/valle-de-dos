@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#5c341b" />
+  <title>Valle de Dos · App Cozy para Parejas</title>
+  <meta name="description" content="App para parejas estilo Stardew Valley y Los Sims en pixel art 16-bit con misiones, 8 mascotas, 10 peinados, colección de girasoles, 12 regalos y sincronización en tiempo real." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0; padding: 0;
+      font-family: ui-rounded, 'SF Pro Rounded', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+      background: var(--background, #2a1b12);
+      color: #3e2212;
+      overflow-x: hidden;
+    }
+
+    .stardew-shell {
+      background: radial-gradient(circle at top, #472c1a 0%, #2a180f 100%);
+      min-height: 100vh;
+      padding: 10px;
+    }
+
+    .wood-panel {
+      background: #f7e7c4;
+      border: 3px solid #593017;
+      box-shadow: inset 0 0 0 3px #c68642, inset 0 0 0 5px #8b4f24, 0 4px 0 #3a1d0d, 0 8px 18px rgba(18, 8, 3, 0.45);
+      border-radius: 6px;
+    }
+
+    .wood-header {
+      background: linear-gradient(180deg, #9f602d 0%, #7d451c 100%);
+      border: 3px solid #4a2611;
+      box-shadow: inset 0 2px 0 #c98648, inset 0 -2px 0 #5b2f13, 0 3px 0 #2e1608;
+      color: #fff3d6;
+      border-radius: 6px;
+    }
+
+    .parchment-inset {
+      background: #efe0bc;
+      border: 2px solid #9f6b3a;
+      box-shadow: inset 0 2px 4px rgba(89, 48, 23, 0.14);
+      border-radius: 4px;
+    }
+
+    .pixel-btn {
+      background: linear-gradient(180deg, #f8e9c6 0%, #e7cd95 100%);
+      border: 2px solid #6b3b1b;
+      box-shadow: inset 0 2px 0 #fff7e3, inset 0 -2px 0 #c59b5c, 0 2px 0 #47250f;
+      color: #46230f;
+      border-radius: 5px;
+      font-weight: 700;
+      transition: transform 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pixel-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .pixel-btn:active { transform: translateY(1px); box-shadow: inset 0 2px 0 #d5b278, 0 1px 0 #47250f; }
+
+    .pixel-btn-warm {
+      background: linear-gradient(180deg, #e58e49 0%, #c4682b 100%);
+      border: 2px solid #5c2a0d;
+      box-shadow: inset 0 2px 0 #f6b97d, inset 0 -2px 0 #96491a, 0 2px 0 #3f1b08;
+      color: #fff8eb;
+    }
+
+    .pixel-btn-green {
+      background: linear-gradient(180deg, #6ab356 0%, #488c38 100%);
+      border: 2px solid #264f1e;
+      box-shadow: inset 0 2px 0 #95d77f, inset 0 -2px 0 #326a26, 0 2px 0 #1b3915;
+      color: #f6ffef;
+    }
+
+    .pixel-btn-rose {
+      background: linear-gradient(180deg, #e86f7c 0%, #c64b5b 100%);
+      border: 2px solid #641d28;
+      box-shadow: inset 0 2px 0 #f79ea8, inset 0 -2px 0 #9a303f, 0 2px 0 #48121b;
+      color: #fff5f6;
+    }
+
+    .pixel-btn-blue {
+      background: linear-gradient(180deg, #5e9ed1 0%, #3d79ad 100%);
+      border: 2px solid #1d4366;
+      box-shadow: inset 0 2px 0 #94c7f0, inset 0 -2px 0 #2b5c87, 0 2px 0 #14304a;
+      color: #f2f9ff;
+    }
+
+    .pixel-btn-gold {
+      background: linear-gradient(180deg, #f5cf52 0%, #d49f24 100%);
+      border: 2px solid #6b4708;
+      box-shadow: inset 0 2px 0 #fff0a3, inset 0 -2px 0 #a37412, 0 2px 0 #4a3004;
+      color: #422503;
+    }
+
+    .tab-btn {
+      background: #d8b580;
+      border: 2px solid #6b3b1b;
+      color: #532c14;
+      font-weight: 700;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #f8e8c3 0%, #ebd19a 100%);
+      border-color: #4f2810;
+      color: #3b1c0a;
+      box-shadow: inset 0 2px 0 #fff8e8, 0 2px 0 #4f2810;
+    }
+
+    .pixel-canvas {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: pointer;
+    }
+
+    .pixel-bar-track {
+      background: #472816;
+      border: 2px solid #2d170b;
+      border-radius: 3px;
+      height: 13px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .pixel-bar-fill {
+      height: 100%;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+      position: relative;
+    }
+    .pixel-bar-fill::after {
+      content: '';
+      position: absolute; top: 1px; left: 0; right: 0; height: 3px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .dialogue-box {
+      background: rgba(248, 232, 196, 0.96);
+      border: 3px solid #593017;
+      box-shadow: inset 0 0 0 2px #c88946, 0 4px 12px rgba(20, 8, 2, 0.45);
+      border-radius: 5px;
+    }
+
+    .pixel-font { font-family: 'Courier New', ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: -0.02em; }
+
+    .swatch {
+      width: 22px; height: 22px; border-radius: 4px;
+      border: 2px solid #593017; cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.selected { outline: 2px solid #fff6d9; box-shadow: 0 0 0 4px #c4682b; transform: scale(1.08); }
+
+    .mood-pill { border: 2px solid rgba(73, 38, 16, 0.45); border-radius: 999px; font-weight: 700; }
+    .sync-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #dfca9f; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #9f6331; border-radius: 4px; border: 1px solid #5c3114; }
+  </style>
+</head>
+<body>
+  <div class="stardew-shell">
+    <div class="max-w-6xl mx-auto space-y-2.5">
+      <!-- TOP BAR HUD -->
+      <header class="wood-header px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded flex items-center justify-center bg-[#5a2d12] border-2 border-[#d39551] shrink-0">
+            <svg width="24" height="24" viewBox="0 0 16 16" style="image-rendering:pixelated">
+              <rect x="6" y="1" width="4" height="2" fill="#ffd84d"/>
+              <rect x="6" y="13" width="4" height="2" fill="#ffd84d"/>
+              <rect x="1" y="6" width="2" height="4" fill="#ffd84d"/>
+              <rect x="13" y="6" width="2" height="4" fill="#ffd84d"/>
+              <rect x="3" y="3" width="10" height="10" fill="#f5b82e"/>
+              <rect x="5" y="5" width="6" height="6" fill="#5e3216"/>
+              <rect x="6" y="6" width="2" height="2" fill="#824923"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold leading-tight tracking-tight text-[#fff5dc] truncate">
+                Valle de Dos
+              </h1>
+              <span id="hud-sync-pill" class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-[#47230d] border border-[#c68642] text-[#f9e1b3] cursor-pointer">
+                <span id="hud-sync-dot" class="sync-dot bg-[#6ad95b]"></span>
+                <span id="hud-sync-text">Sala local</span>
+              </span>
+            </div>
+            <p id="subtitle-status" class="text-xs text-[#f6d9a8] truncate">
+              Día 1 · Primavera · Mañana soleada
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div class="flex items-center gap-2 bg-[#5a2d12] border-2 border-[#c68642] rounded px-2.5 py-1 text-xs">
+            <div id="hearts-display" class="flex items-center gap-0.5" title="Nivel de vínculo"></div>
+            <span class="text-[#d6a36b]">|</span>
+            <span class="font-bold text-[#ffd85c] pixel-font tabular-nums" title="Monedas del valle">
+              ★ <span id="gold-count">180</span>g
+            </span>
+          </div>
+          <button id="btn-sound" class="pixel-btn px-2 py-1 text-xs" title="Activar/silenciar audio">🔊</button>
+          <button id="btn-time" class="pixel-btn px-2 py-1 text-xs" title="Cambiar momento del día">☀️ Hora</button>
+          <button id="btn-season" class="pixel-btn px-2 py-1 text-xs" title="Cambiar estación">🌸 Estación</button>
+        </div>
+      </header>
+
+      <!-- MAIN LAYOUT -->
+      <main class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+        <!-- LEFT: 16-BIT PIXEL WORLD -->
+        <section class="lg:col-span-7 space-y-2.5">
+          <div class="wood-panel p-2 relative">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5">
+                <button id="btn-scene-cottage" class="pixel-btn pixel-btn-warm px-2.5 py-1 text-xs">🏡 Cabaña</button>
+                <button id="btn-scene-garden" class="pixel-btn px-2.5 py-1 text-xs">🌻 Jardín de Girasoles</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-toggle-fire" class="pixel-btn px-2 py-1 text-xs">🔥 Fuego</button>
+                <button id="btn-toggle-music" class="pixel-btn px-2 py-1 text-xs hidden">🎵 Vinilo</button>
+                <button id="btn-pet-animal" class="pixel-btn px-2 py-1 text-xs">🐾 Mimar</button>
+              </div>
+            </div>
+
+            <div class="relative rounded overflow-hidden border-2 border-[#4a2611] bg-[#1e120a]">
+              <canvas id="game-canvas" width="320" height="200" class="pixel-canvas"></canvas>
+
+              <div id="dialogue-overlay" class="absolute bottom-2 left-2 right-2 dialogue-box p-2 flex items-center gap-2.5 transition-all duration-200">
+                <canvas id="dialogue-portrait" width="32" height="32" class="pixel-canvas shrink-0 rounded border-2 border-[#7b461f] bg-[#e5cc9b]" style="width:44px;height:44px;"></canvas>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span id="dialogue-speaker" class="text-xs font-extrabold text-[#6b3414]">Sofi</span>
+                    <span id="dialogue-tag" class="text-[11px] font-bold text-[#945625]">♥ Valle de Dos</span>
+                  </div>
+                  <p id="dialogue-text" class="text-xs sm:text-sm text-[#3b1f0e] leading-snug mt-0.5">
+                    ¡Bienvenidos! Explora las 6 subespecies de girasoles, 8 mascotas, 12 regalos y el tablón de misiones.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- GARDEN HOTBAR -->
+            <div id="garden-hotbar" class="hidden mt-2 parchment-inset p-2 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1" id="seed-selector"></div>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-water-all" class="pixel-btn pixel-btn-blue px-2.5 py-1 text-xs">💧 Regar</button>
+                  <button id="btn-harvest-all" class="pixel-btn pixel-btn-green px-2.5 py-1 text-xs">🧺 Cosechar</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6d3e1c]">
+                <span id="selected-seed-info">🌻 Selecciona una semilla y toca las parcelas para plantar, regar o cosechar.</span>
+                <span id="garden-summary" class="font-bold pixel-font text-[#3d6e29]">0/12 plantadas</span>
+              </div>
+            </div>
+
+            <!-- COTTAGE FOOTER -->
+            <div id="cottage-hint" class="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#6a3b1b]">
+              <span>💡 Toca el piso para caminar, a tu pareja para abrazarla o a <b id="pet-name-hint">Mochi</b> para mimar.</span>
+              <span id="streak-badge" class="font-bold text-[#9b441f]">🔥 Racha: 1 día juntos</span>
+            </div>
+          </div>
+
+          <!-- QUICK COUPLE MOOD OVERVIEW -->
+          <div class="wood-panel p-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="partner-cards-container"></div>
+          </div>
+        </section>
+
+        <!-- RIGHT SIDE: CONTROL PANEL -->
+        <aside class="lg:col-span-5 wood-panel p-2.5 space-y-2.5">
+          <!-- Active Partner Selector Banner -->
+          <div class="parchment-inset p-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <canvas id="active-portrait" width="32" height="32" class="pixel-canvas rounded border-2 border-[#7b461f] bg-[#f8ebd0] shrink-0" style="width:40px;height:40px;"></canvas>
+              <div class="min-w-0">
+                <div class="text-[11px] uppercase tracking-wider font-bold text-[#8c5223]">Jugando como</div>
+                <div class="flex items-center gap-1.5">
+                  <span id="active-name" class="text-sm font-extrabold text-[#3c1e0c] truncate">Alex</span>
+                  <span id="active-mood-badge" class="mood-pill text-[11px] px-2 py-0.5 bg-[#d6f2c7] text-[#22571c]">Radiante</span>
+                </div>
+              </div>
+            </div>
+            <button id="btn-switch-partner" class="pixel-btn pixel-btn-warm px-2.5 py-1.5 text-xs shrink-0">⇄ Cambiar</button>
+          </div>
+
+          <!-- Sims Needs Bars -->
+          <div class="parchment-inset p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-extrabold uppercase tracking-wide text-[#6b3918]">Estado &amp; Ánimo (Estilo Sims)</h2>
+              <span id="overall-score" class="text-xs font-bold pixel-font text-[#4a7a2c]">Bienestar 82%</span>
+            </div>
+            <div id="needs-bars" class="grid grid-cols-2 gap-x-3 gap-y-1.5"></div>
+            <div id="moodlets-row" class="flex flex-wrap gap-1.5 pt-1 border-t border-[#cfa974]"></div>
+          </div>
+
+          <!-- 7 Compact Horizontally Scrollable Navigation Tabs -->
+          <div class="flex gap-1 overflow-x-auto pb-1">
+            <button class="tab-btn active py-1.5 px-2 text-xs shrink-0" data-tab="actions">💕 Acciones</button>
+            <button class="tab-btn py-1.5 px-2 text-xs shrink-0" data-tab="missions">
+              🎯 Misiones <span id="missions-badge" class="hidden ml-0.5 px-1 rounded-full bg-[#d94154] text-white text-[10px]">!</span>
+            </button>
+            <button class="tab-btn py-1.5 px-2 text-xs shrink-0" data-tab="gifts">🎁 Regalos</button>
+            <button class="tab-btn py-1.5 px-2 text-xs shrink-0" data-tab="shop">🛍️ Tienda</button>
+            <button class="tab-btn py-1.5 px-2 text-xs shrink-0" data-tab="checkin">💌 Notas</button>
+            <button class="tab-btn py-1.5 px-2 text-xs shrink-0" data-tab="customize">🎨 Estilos</button>
+            <button class="tab-btn py-1.5 px-2 text-xs shrink-0" data-tab="sync">🌐 Pareja</button>
+          </div>
+
+          <!-- TAB 1: ACTIONS -->
+          <div id="tab-actions" class="space-y-2">
+            <div class="flex flex-wrap gap-1">
+              <button class="pixel-btn px-2 py-1 text-xs cat-btn pixel-btn-rose" data-cat="carino">❤️ Cariño</button>
+              <button class="pixel-btn px-2 py-1 text-xs cat-btn" data-cat="cuidar">☕ Cuidar</button>
+              <button class="pixel-btn px-2 py-1 text-xs cat-btn" data-cat="jugar">🎵 Jugar</button>
+              <button class="pixel-btn px-2 py-1 text-xs cat-btn" data-cat="especial">✨ Especial</button>
+            </div>
+            <div id="actions-grid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- TAB 2: MISSIONS BOARD -->
+          <div id="tab-missions" class="hidden space-y-2">
+            <div class="parchment-inset p-2 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-[#5d3014]">📜 Tablón de Misiones de Pareja</div>
+                <div id="missions-stats" class="text-[11px] text-[#7a4921]">Completa metas juntos para ganar oro y corazones</div>
+              </div>
+              <button id="btn-refresh-missions" class="pixel-btn px-2 py-1 text-[11px] shrink-0">🔄 Renovar</button>
+            </div>
+            <div id="missions-list" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- TAB 3: ROMANTIC GIFTS & SHOWCASE -->
+          <div id="tab-gifts" class="hidden space-y-2">
+            <div class="parchment-inset p-2 flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-[#5d3014]">🎁 Regalar a <span id="gift-target-name">Sofi</span></span>
+              <span class="text-xs font-bold pixel-font text-[#8c5218]">Oro: ★<span id="gifts-gold">180</span>g</span>
+            </div>
+            <div id="gifts-grid" class="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1"></div>
+            <div class="parchment-inset p-2 space-y-1">
+              <div class="text-[11px] font-extrabold text-[#5d3014]">💝 Vitrina de Regalos Recibidos</div>
+              <div id="gift-showcase" class="flex flex-wrap gap-1"></div>
+            </div>
+          </div>
+
+          <!-- TAB 4: SHOP (DECOR, STYLES, SUNFLOWER SEEDS) -->
+          <div id="tab-shop" class="hidden space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="flex flex-wrap gap-1">
+                <button class="pixel-btn px-2 py-1 text-xs shop-cat-btn pixel-btn-warm" data-shop-cat="decor">🪑 Muebles</button>
+                <button class="pixel-btn px-2 py-1 text-xs shop-cat-btn" data-shop-cat="style">🎨 Cabaña</button>
+                <button class="pixel-btn px-2 py-1 text-xs shop-cat-btn" data-shop-cat="sunflowers">🌻 Girasoles</button>
+                <button class="pixel-btn px-2 py-1 text-xs shop-cat-btn" data-shop-cat="seeds">🍓 Otros</button>
+              </div>
+              <span class="text-xs font-bold pixel-font text-[#8c5218]">★<span id="shop-gold">180</span>g</span>
+            </div>
+            <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- TAB 5: MOOD CHECK-IN & LOVE NOTES -->
+          <div id="tab-checkin" class="hidden space-y-2.5">
+            <div class="parchment-inset p-2.5 space-y-2">
+              <div class="text-xs font-extrabold text-[#5d3014]">¿Cómo te sientes hoy, <span id="checkin-partner-name">Alex</span>?</div>
+              <div id="mood-checkin-grid" class="grid grid-cols-3 gap-1.5"></div>
+            </div>
+            <div class="parchment-inset p-2.5 space-y-2">
+              <label for="love-note-input" class="block text-xs font-extrabold text-[#5d3014]">💌 Dejar nota en el buzón compartido</label>
+              <div class="flex gap-1.5">
+                <input id="love-note-input" type="text" maxlength="100" placeholder="Ej: Te planté un girasol terciopelo ♥" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f] focus:outline-none focus:border-[#c4682b]" />
+                <button id="btn-send-note" class="pixel-btn pixel-btn-green px-3 py-1.5 text-xs shrink-0">Enviar</button>
+              </div>
+              <div id="notes-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- TAB 6: AVATAR, HAIRSTYLES & PETS CUSTOMIZER -->
+          <div id="tab-customize" class="hidden space-y-2">
+            <div class="parchment-inset p-2.5 space-y-2 max-h-80 overflow-y-auto pr-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-[#5d3014]">🎨 Editor de Avatares y Mascotas</span>
+                <div class="flex gap-1">
+                  <button id="edit-p0" class="pixel-btn pixel-btn-warm px-2 py-1 text-xs">Pareja 1</button>
+                  <button id="edit-p1" class="pixel-btn px-2 py-1 text-xs">Pareja 2</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="input-name" class="block text-[11px] font-bold text-[#75421e] mb-0.5">Nombre</label>
+                  <input id="input-name" type="text" maxlength="14" class="w-full px-2 py-1 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f] font-bold" />
+                </div>
+                <div>
+                  <label for="select-hair-style" class="block text-[11px] font-bold text-[#75421e] mb-0.5">Peinado (10 estilos)</label>
+                  <select id="select-hair-style" class="w-full px-2 py-1 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f] font-bold">
+                    <option value="short">Corto despeinado</option>
+                    <option value="long">Largo ondulado</option>
+                    <option value="bob">Melena cozy</option>
+                    <option value="bun">Moño alto</option>
+                    <option value="curly">Rizado esponjoso</option>
+                    <option value="twintails">Dos coletas</option>
+                    <option value="ponytail">Cola de caballo</option>
+                    <option value="braids">Trenzas largas</option>
+                    <option value="wolfcut">Wolf cut / Capas</option>
+                    <option value="sidepart">Fleco de lado</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="select-accessory" class="block text-[11px] font-bold text-[#75421e] mb-0.5">Accesorio (9 estilos)</label>
+                  <select id="select-accessory" class="w-full px-2 py-1 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f] font-bold">
+                    <option value="none">Ninguno</option>
+                    <option value="sunflower_crown">🌻 Corona de girasoles</option>
+                    <option value="glasses">👓 Lentes redondos</option>
+                    <option value="beanie">🧶 Gorrito tejido</option>
+                    <option value="flower">🌸 Flor del valle</option>
+                    <option value="scarf">🧣 Bufanda cálida</option>
+                    <option value="beret">🎨 Boina artística</option>
+                    <option value="bow">🎀 Moñito coqueto</option>
+                    <option value="headphones">🎧 Audífonos cozy</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="select-outfit-style" class="block text-[11px] font-bold text-[#75421e] mb-0.5">Estilo de ropa</label>
+                  <select id="select-outfit-style" class="w-full px-2 py-1 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f] font-bold">
+                    <option value="sweater">Suéter cozy</option>
+                    <option value="overalls">Overol granjero</option>
+                    <option value="hoodie">Sudadera con capucha</option>
+                    <option value="cardigan">Cárdigan clásico</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold text-[#75421e] mb-1">Tono de piel</div>
+                <div id="swatches-skin" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div>
+                <div class="text-[11px] font-bold text-[#75421e] mb-1">Color de cabello</div>
+                <div id="swatches-hair" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div>
+                <div class="text-[11px] font-bold text-[#75421e] mb-1">Color de prenda superior</div>
+                <div id="swatches-shirt" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div>
+                <div class="text-[11px] font-bold text-[#75421e] mb-1">Color de pantalón / overol</div>
+                <div id="swatches-pants" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div class="pt-2 border-t border-[#cfa974] grid grid-cols-2 gap-2">
+                <div>
+                  <label for="select-pet" class="block text-[11px] font-bold text-[#75421e] mb-0.5">Mascota (8 especies)</label>
+                  <select id="select-pet" class="w-full px-2 py-1 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f] font-bold">
+                    <option value="ginger">🐱 Gatito naranja</option>
+                    <option value="black">🐈‍⬛ Gatito negro</option>
+                    <option value="corgi">🐶 Perrito corgi</option>
+                    <option value="bunny">🐇 Conejito crema</option>
+                    <option value="fox">🦊 Zorrito del valle</option>
+                    <option value="redpanda">🐼 Panda rojo</option>
+                    <option value="duck">🦆 Patito dorado</option>
+                    <option value="turtle">🐢 Tortuguita verde</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="input-pet-name" class="block text-[11px] font-bold text-[#75421e] mb-0.5">Nombre de mascota</label>
+                  <input id="input-pet-name" type="text" maxlength="12" class="w-full px-2 py-1 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f] font-bold" />
+                </div>
+              </div>
+
+              <div class="pt-1 border-t border-[#cfa974] flex justify-between items-center">
+                <span class="text-[11px] text-[#7c4b22]">Guardado automático</span>
+                <button id="btn-reset" class="text-[11px] font-bold text-[#a13434] underline cursor-pointer bg-transparent border-0">Reiniciar partida</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 7: REAL-TIME COUPLE SYNC -->
+          <div id="tab-sync" class="hidden space-y-2.5">
+            <div class="parchment-inset p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-[#5d3014]">🌐 Sala Compartida en Tiempo Real</span>
+                <span id="sync-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#d5f0c8] text-[#1e5918] border border-[#72ab63]">Local activo</span>
+              </div>
+
+              <div class="grid grid-cols-12 gap-1.5 items-end">
+                <div class="col-span-7">
+                  <label for="input-room-code" class="block text-[11px] font-bold text-[#75421e] mb-0.5">Código de sala</label>
+                  <input id="input-room-code" type="text" maxlength="16" class="w-full px-2 py-1.5 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f] font-extrabold pixel-font uppercase" />
+                </div>
+                <button id="btn-new-room" class="col-span-5 pixel-btn px-2 py-1.5 text-xs">🎲 Nuevo código</button>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                <button id="btn-join-room" class="pixel-btn pixel-btn-green px-2.5 py-1.5 text-xs flex-1">🔗 Conectar sala</button>
+                <button id="btn-copy-invite" class="pixel-btn px-2.5 py-1.5 text-xs flex-1">📋 Copiar invitación</button>
+              </div>
+
+              <div class="pt-1.5 border-t border-[#cfa974] space-y-1.5">
+                <label for="select-sync-provider" class="block text-[11px] font-bold text-[#75421e]">Motor de sincronización entre celulares</label>
+                <select id="select-sync-provider" class="w-full px-2 py-1.5 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f] font-bold">
+                  <option value="local">💻 Modo Local (BroadcastChannel · 2 pestañas)</option>
+                  <option value="firebase">🔥 Firebase Realtime DB (Tiempo real sin SDK)</option>
+                  <option value="supabase">⚡ Supabase Realtime/REST (Tabla couple_rooms)</option>
+                </select>
+                <div id="sync-firebase-fields" class="hidden space-y-1.5 pt-1">
+                  <input id="input-fb-url" type="url" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" class="w-full px-2 py-1 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f]" />
+                  <p class="text-[11px] text-[#754822] leading-snug">Conecta en vivo con SSE: abrazos, girasoles, regalos y notas aparecen al instante en ambos celulares.</p>
+                </div>
+                <div id="sync-supabase-fields" class="hidden space-y-1.5 pt-1">
+                  <input id="input-sb-url" type="url" placeholder="https://xyz.supabase.co" class="w-full px-2 py-1 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f]" />
+                  <input id="input-sb-key" type="password" placeholder="Supabase Anon Key (eyJ...)" class="w-full px-2 py-1 text-xs rounded border-2 border-[#8c582b] bg-[#fffaf0] text-[#3d210f]" />
+                  <p class="text-[11px] text-[#754822] leading-snug">Usa la tabla <code class="font-bold">couple_rooms</code> de <code>supabase-schema.sql</code>.</p>
+                </div>
+              </div>
+
+              <div class="pt-1.5 border-t border-[#cfa974] space-y-1">
+                <div class="flex items-center justify-between text-[11px] font-bold text-[#633616]">
+                  <span>📡 Actividad sincronizada</span>
+                  <button id="btn-ping-partner" class="pixel-btn pixel-btn-rose px-2 py-0.5 text-[11px]">💓 Enviar latido</button>
+                </div>
+                <div id="sync-log" class="text-[11px] text-[#5e3418] space-y-0.5 max-h-20 overflow-y-auto pixel-font"></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. AUDIO ENGINE (16-bit Cozy Web Audio Synth + Vinyl Loop)
+      // ============================================================
+      const AudioEngine = (() => {
+        let ctx = null, enabled = true, vinylPlaying = false, vinylTimer = null, stepIdx = 0;
+        const MELODY = [261.63, 329.63, 392.0, 523.25, 440.0, 392.0, 329.63, 293.66, 349.23, 440.0, 392.0, 329.63, 293.66, 261.63, 293.66, 329.63];
+
+        function ensureCtx() {
+          if (!ctx && (window.AudioContext || window.webkitAudioContext)) ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        }
+        function tone(freq, dur, type = 'triangle', vol = 0.08, delay = 0) {
+          if (!enabled) return;
+          ensureCtx(); if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = type; osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + dur + 0.02);
+        }
+        function toggleVinyl(forceState) {
+          vinylPlaying = typeof forceState === 'boolean' ? forceState : !vinylPlaying;
+          if (vinylTimer) { clearInterval(vinylTimer); vinylTimer = null; }
+          if (vinylPlaying) {
+            ensureCtx();
+            vinylTimer = setInterval(() => {
+              if (!enabled || !vinylPlaying) return;
+              const note = MELODY[stepIdx % MELODY.length];
+              tone(note, 0.36, 'sine', 0.032, 0);
+              if (stepIdx % 4 === 0) tone(note / 2, 0.55, 'triangle', 0.025, 0);
+              stepIdx++;
+            }, 460);
+          }
+          return vinylPlaying;
+        }
+        return {
+          get enabled() { return enabled; },
+          get vinylPlaying() { return vinylPlaying; },
+          toggle() { enabled = !enabled; if (!enabled && vinylPlaying) toggleVinyl(false); if (enabled) this.click(); return enabled; },
+          toggleVinyl,
+          click() { tone(520, 0.06, 'triangle', 0.06); },
+          heart() { tone(523.25, 0.11, 'triangle', 0.08, 0); tone(659.25, 0.11, 'triangle', 0.08, 0.08); tone(783.99, 0.18, 'sine', 0.09, 0.16); },
+          cozy() { tone(392.0, 0.12, 'sine', 0.07, 0); tone(493.88, 0.12, 'sine', 0.07, 0.09); tone(587.33, 0.16, 'triangle', 0.07, 0.18); },
+          playful() { tone(587.33, 0.08, 'square', 0.04, 0); tone(783.99, 0.08, 'square', 0.04, 0.07); tone(987.77, 0.14, 'triangle', 0.07, 0.14); },
+          purr() { tone(220, 0.09, 'sine', 0.06, 0); tone(280, 0.11, 'triangle', 0.06, 0.08); },
+          note() { tone(659.25, 0.09, 'triangle', 0.07, 0); tone(880.0, 0.14, 'triangle', 0.08, 0.08); },
+          water() { tone(440, 0.07, 'sine', 0.06, 0); tone(587.33, 0.09, 'sine', 0.06, 0.05); },
+          coin() { tone(987.77, 0.07, 'triangle', 0.07, 0); tone(1318.51, 0.15, 'triangle', 0.08, 0.06); },
+          plant() { tone(329.63, 0.07, 'triangle', 0.07, 0); tone(440.0, 0.09, 'triangle', 0.07, 0.06); },
+          quest() { tone(523.25, 0.09, 'triangle', 0.08, 0); tone(659.25, 0.09, 'triangle', 0.08, 0.07); tone(783.99, 0.09, 'triangle', 0.08, 0.14); tone(1046.5, 0.22, 'sine', 0.09, 0.21); }
+        };
+      })();
+
+      // ============================================================
+      // 2. CATALOGS (6 SUNFLOWER SUBSPECIES, 12 GIFTS, 10 MISSIONS, DECOR)
+      // ============================================================
+      const STORAGE_KEY = 'valle_de_dos_v3';
+      const SYNC_CONFIG_KEY = 'valle_de_dos_sync_cfg_v2';
+      const CLIENT_ID = 'c_' + Math.random().toString(36).slice(2, 9);
+
+      const SKIN_TONES = ['#fce0c8', '#f2c6a0', '#dfa67b', '#be8055', '#8c5533', '#5c341d'];
+      const HAIR_COLORS = ['#2a1d17', '#5d3720', '#9c5a2b', '#d9a441', '#c74c3c', '#3c4a6b', '#d97b9b', '#e6dfd5', '#6b4984', '#396b59'];
+      const SHIRT_COLORS = ['#c85648', '#4e8c67', '#4d76a8', '#e5b038', '#8c5d99', '#d16c85', '#528d96', '#7d6249', '#f2e4c9', '#3b3c4a'];
+      const PANTS_COLORS = ['#435370', '#38465e', '#6e4e34', '#4d6647', '#6b3b4c', '#303038', '#a68763', '#52446e'];
+
+      const SEASONS = [
+        { id: 'spring', name: 'Primavera', icon: '🌸', hillFar: '#79b870', hillNear: '#589c52', grass: '#67a656', grassDark: '#559146', tree: '#407c3e', blossom: '#ffb8cc' },
+        { id: 'summer', name: 'Verano', icon: '🌻', hillFar: '#67b25a', hillNear: '#448f40', grass: '#5aa14a', grassDark: '#488c3a', tree: '#2f6d31', blossom: '#ffe36e' },
+        { id: 'autumn', name: 'Otoño', icon: '🍁', hillFar: '#cc8a43', hillNear: '#a8602c', grass: '#b58443', grassDark: '#996c32', tree: '#873d1d', blossom: '#f07b3f' },
+        { id: 'winter', name: 'Invierno', icon: '❄️', hillFar: '#c8dce8', hillNear: '#a4bfd1', grass: '#d4e4ed', grassDark: '#b9d0de', tree: '#436966', blossom: '#ffffff' }
+      ];
+
+      const TIMES = [
+        { id: 'morning', name: 'Mañana soleada', icon: '☀️', skyTop: '#72b8e8', skyBot: '#d9f0fa', tint: 'rgba(255,244,210,0.05)', lampOn: false },
+        { id: 'afternoon', name: 'Tarde dorada', icon: '🌤️', skyTop: '#63a8d8', skyBot: '#f7dca4', tint: 'rgba(255,205,120,0.10)', lampOn: false },
+        { id: 'sunset', name: 'Atardecer rosado', icon: '🌇', skyTop: '#6c5180', skyBot: '#f08c6c', tint: 'rgba(220,105,65,0.16)', lampOn: true },
+        { id: 'night', name: 'Noche estrellada', icon: '🌙', skyTop: '#161b3a', skyBot: '#2e3866', tint: 'rgba(18,22,52,0.34)', lampOn: true }
+      ];
+
+      // 6 Sunflower Subspecies + 4 Classic Crops
+      const CROPS = {
+        sunflower:  { id: 'sunflower',  isSunflower: true, name: 'Girasol Dorado', sub: 'Clásico del Valle', icon: '🌻', seedCost: 14, sellPrice: 42, bondXP: 12, petal: '#ffd230', petal2: '#f2a81d', center: '#5c3317', leaf: '#458f41', stepsNeeded: 3 },
+        sf_teddy:   { id: 'sf_teddy',   isSunflower: true, name: 'Girasol Osito', sub: 'Teddy Bear esponjoso', icon: '🌞', seedCost: 22, sellPrice: 66, bondXP: 16, petal: '#ffe361', petal2: '#f5be2e', center: '#d48b1c', leaf: '#4ea148', stepsNeeded: 3, fluffy: true },
+        sf_velvet:  { id: 'sf_velvet',  isSunflower: true, name: 'Girasol Terciopelo', sub: 'Velvet Queen borgoña', icon: '🍷', seedCost: 28, sellPrice: 86, bondXP: 20, petal: '#a8283e', petal2: '#e38834', center: '#3b151c', leaf: '#3d7d3a', stepsNeeded: 4 },
+        sf_lemon:   { id: 'sf_lemon',   isSunflower: true, name: 'Girasol Vainilla', sub: 'Italian White crema', icon: '🍋', seedCost: 20, sellPrice: 60, bondXP: 14, petal: '#fff6c2', petal2: '#e8d884', center: '#4a2b18', leaf: '#539e51', stepsNeeded: 3 },
+        sf_sunset:  { id: 'sf_sunset',  isSunflower: true, name: 'Girasol Atardecer', sub: 'Autumn Beauty fuego', icon: '🔥', seedCost: 26, sellPrice: 80, bondXP: 18, petal: '#f26a2e', petal2: '#ffbe3b', center: '#4d2312', leaf: '#4d8a3f', stepsNeeded: 4 },
+        sf_moon:    { id: 'sf_moon',    isSunflower: true, name: 'Girasol Lunar', sub: 'Subespecie mística rara', icon: '🌙', seedCost: 48, sellPrice: 158, bondXP: 36, petal: '#82d4fa', petal2: '#ffe675', center: '#2a376e', leaf: '#3a947a', stepsNeeded: 4, glow: true },
+
+        strawberry: { id: 'strawberry', isSunflower: false, name: 'Fresa Dulce', sub: 'Fruta dulce', icon: '🍓', seedCost: 10, sellPrice: 28, bondXP: 8, petal: '#e63e54', petal2: '#ff7a8a', center: '#ffe075', leaf: '#4b9c47', stepsNeeded: 3 },
+        tulip:      { id: 'tulip',      isSunflower: false, name: 'Tulipán Valle', sub: 'Flor romántica', icon: '🌷', seedCost: 12, sellPrice: 34, bondXP: 10, petal: '#ff7aa8', petal2: '#ffa6c4', center: '#ffe075', leaf: '#4c9e53', stepsNeeded: 3 },
+        pumpkin:    { id: 'pumpkin',    isSunflower: false, name: 'Calabaza Cozy', sub: 'Cosecha otoñal', icon: '🎃', seedCost: 25, sellPrice: 75, bondXP: 16, petal: '#e87a24', petal2: '#c95c14', center: '#4f7a32', leaf: '#3d7d3a', stepsNeeded: 4 },
+        starfruit:  { id: 'starfruit',  isSunflower: false, name: 'Fruta Estrella', sub: 'Fruta legendaria', icon: '⭐', seedCost: 50, sellPrice: 165, bondXP: 34, petal: '#ffe052', petal2: '#fff6b3', center: '#f0a61d', leaf: '#42a168', stepsNeeded: 5 }
+      };
+
+      // 12 Romantic Gifts Catalog!
+      const GIFTS = [
+        { id: 'g_sunflower_bouquet', icon: '🌻', name: 'Ramo de Girasoles', price: 20, desc: '+25 Cariño · Mesa con girasol', effects: { affection: 25, calm: 12 }, bond: 18, tableFlower: 'sunflower', moodlet: { icon: '🌻', label: 'Amor solar', tone: 'amber' }, line: '¡Un ramo de girasoles! Siempre iluminas mi día entero ♥' },
+        { id: 'g_velvet_sunflower',  icon: '🍷', name: 'Girasol Terciopelo', price: 34, desc: '+32 Cariño · Flor rara', effects: { affection: 32, fun: 12 }, bond: 26, tableFlower: 'velvet', moodlet: { icon: '🍷', label: 'Detalle exótico', tone: 'rose' }, line: '¡Un girasol terciopelo rojo! Es tan único y hermoso como nosotros.' },
+        { id: 'g_chocolates',        icon: '🍫', name: 'Caja de Chocolates', price: 18, desc: '+20 Cariño · +15 Energía', effects: { affection: 20, energy: 15 }, bond: 14, moodlet: { icon: '🍫', label: 'Dulce antojo', tone: 'amber' }, line: '¡Mmm, trufas artesanales! Compartimos la última a la mitad ♥' },
+        { id: 'g_plushie',           icon: '🧸', name: 'Osito de Peluche', price: 30, desc: '+28 Cariño · +20 Calma', effects: { affection: 28, calm: 20 }, bond: 22, moodlet: { icon: '🧸', label: 'Abrazable', tone: 'amber' }, line: '¡Qué osito tan suavecito! Dormiré con él cuando no estés.' },
+        { id: 'g_cake',              icon: '🍓', name: 'Pastel de Fresa', price: 24, desc: '+22 Energía · +18 Cariño', effects: { energy: 22, affection: 18, fun: 8 }, bond: 16, moodlet: { icon: '🍰', label: 'Postre feliz', tone: 'rose' }, line: '¡Pastel casero de fresa! Sabías exactamente mi favorito.' },
+        { id: 'g_wax_letter',        icon: '💌', name: 'Carta con Sello', price: 15, desc: '+26 Cariño · +10 Calma', effects: { affection: 26, calm: 10 }, bond: 18, moodlet: { icon: '💌', label: 'Palabras dulces', tone: 'rose' }, line: 'La voy a releer mil veces y guardarla para siempre ♥' },
+        { id: 'g_candle',            icon: '🕯️', name: 'Vela Vainilla Miel', price: 22, desc: '+26 Calma · +14 Cariño', effects: { calm: 26, affection: 14 }, bond: 15, moodlet: { icon: '🕯️', label: 'Aroma cozy', tone: 'amber' }, line: '¡Qué rico huele toda la cabaña a miel y vainilla!' },
+        { id: 'g_vinyl',             icon: '💿', name: 'Vinilo de los Dos', price: 40, desc: '+28 Div. · +22 Cariño', effects: { fun: 28, affection: 22 }, bond: 25, moodlet: { icon: '🎵', label: 'Nuestra canción', tone: 'blue' }, line: '¡Es nuestra canción especial! Vamos a bailarla ahora mismo ♪' },
+        { id: 'g_mugs',              icon: '☕', name: 'Tazas Gemelas', price: 28, desc: '+20 Energía · +20 Calma', effects: { energy: 20, calm: 20, affection: 12 }, bond: 20, moodlet: { icon: '☕', label: 'Mañanas juntos', tone: 'amber' }, line: '¡Tazas a juego para cada mañana de cafecito juntos!' },
+        { id: 'g_knit_scarf',        icon: '🧣', name: 'Bufanda Tejida', price: 32, desc: '+24 Calma · +24 Cariño', effects: { calm: 24, affection: 24 }, bond: 24, moodlet: { icon: '🧣', label: 'Calorcito tuyo', tone: 'rose' }, line: '¡Qué abrigadora! Se siente como llevar un abrazo tuyo.' },
+        { id: 'g_moon_necklace',     icon: '🌙', name: 'Collar Luna y Sol', price: 55, desc: '+35 Cariño · +38 XP', effects: { affection: 35, calm: 18, fun: 12 }, bond: 38, tableFlower: 'moon', moodlet: { icon: '🌙', label: 'Sol y Luna', tone: 'blue' }, line: 'Tú eres mi sol y yo tu luna... ¡me fascina este collar!' },
+        { id: 'g_mermaid_pendant',   icon: '🐚', name: 'Colgante de Sirena', price: 95, desc: 'Clásico Stardew · +85 XP', effects: { affection: 50, calm: 35, fun: 35, energy: 20 }, bond: 85, moodlet: { icon: '💍', label: 'Almas del Valle', tone: 'rose' }, line: '¡El Colgante de Sirena del Valle! Acepto mil vidas contigo ♥♥♥' }
+      ];
+
+      // 10 Couple Missions!
+      const MISSION_DEFS = [
+        { id: 'm_hugs',       icon: '🤗', title: 'Dosis de Cariño', desc: 'Realicen 3 acciones de cariño', metric: 'carinoCount', target: 3, rewardGold: 40, rewardXP: 20 },
+        { id: 'm_sunflowers', icon: '🌻', title: 'Campo de Girasoles', desc: 'Planta 3 girasoles (cualquier subespecie)', metric: 'sunflowersPlanted', target: 3, rewardGold: 50, rewardXP: 28 },
+        { id: 'm_water',      icon: '💧', title: 'Manos a la Tierra', desc: 'Riega 4 parcelas del jardín', metric: 'waterCount', target: 4, rewardGold: 35, rewardXP: 18 },
+        { id: 'm_gifts',      icon: '🎁', title: 'Alma Detallista', desc: 'Envía 2 regalos a tu pareja', metric: 'giftsSent', target: 2, rewardGold: 55, rewardXP: 32 },
+        { id: 'm_pet',        icon: '🐾', title: 'Familia Peluda', desc: 'Mima 3 veces a su mascota', metric: 'petCount', target: 3, rewardGold: 35, rewardXP: 18 },
+        { id: 'm_harvest',    icon: '🧺', title: 'Cosecha Dorada', desc: 'Cosecha 3 cultivos del huerto', metric: 'harvestMission', target: 3, rewardGold: 60, rewardXP: 28 },
+        { id: 'm_note',       icon: '💌', title: 'Carta del Corazón', desc: 'Escribe 1 nota en el buzón', metric: 'notesSent', target: 1, rewardGold: 35, rewardXP: 22 },
+        { id: 'm_fun',        icon: '💃', title: 'Noche Divertida', desc: 'Hagan 2 actividades de Jugar o Cuidar', metric: 'cozyFunCount', target: 2, rewardGold: 45, rewardXP: 22 },
+        { id: 'm_decor',      icon: '🛍️', title: 'Hogar Dulce Hogar', desc: 'Compra 1 mueble o estilo nuevo', metric: 'decorBought', target: 1, rewardGold: 65, rewardXP: 30 },
+        { id: 'm_rare_sf',    icon: '🌙', title: 'Botánicos del Valle', desc: 'Cosecha 2 girasoles de cualquier tipo', metric: 'sunflowersHarvested', target: 2, rewardGold: 75, rewardXP: 40 }
+      ];
+
+      // Furniture & Cottage Styles (including Sunflower Theme!)
+      const SHOP_ITEMS = [
+        { id: 'sunflower_vase', cat: 'decor', icon: '🌻', name: 'Jarrón Girasoles', price: 45, desc: 'Ramo grande de girasoles junto a la ventana', slot: 'decor' },
+        { id: 'record_player',  cat: 'decor', icon: '📻', name: 'Tocadiscos Retro', price: 75, desc: 'Música lo-fi 16-bit en la cabaña', slot: 'decor' },
+        { id: 'aquarium',       cat: 'decor', icon: '🐠', name: 'Acuario Cozy', price: 90, desc: 'Pecera iluminada con pececitos nadando', slot: 'decor' },
+        { id: 'retro_tv',       cat: 'decor', icon: '📺', name: 'Mini TV & Consola', price: 85, desc: 'Tele retro encendida en la esquina', slot: 'decor' },
+        { id: 'monstera',       cat: 'decor', icon: '🪴', name: 'Planta Monstera', price: 40, desc: 'Maceta grande y frondosa', slot: 'decor' },
+        { id: 'pet_bed',        cat: 'decor', icon: '🛏️', name: 'Camita de Mascota', price: 35, desc: 'Cojín suave junto a la chimenea', slot: 'decor' },
+        { id: 'heart_garland',  cat: 'decor', icon: '🎀', name: 'Guirnalda Corazones', price: 50, desc: 'Adorno romántico sobre la ventana', slot: 'decor' },
+        { id: 'cuckoo_clock',   cat: 'decor', icon: '🕰️', name: 'Reloj de Madera', price: 45, desc: 'Reloj artesanal con péndulo animado', slot: 'decor' },
+
+        { id: 'rug_classic',    cat: 'style', icon: '🧶', name: 'Alfombra Valle', price: 0, desc: 'Tejido clásico terracota y salvia', slot: 'rug', value: 'classic' },
+        { id: 'rug_sunflower',  cat: 'style', icon: '🌻', name: 'Alfombra Girasol', price: 55, desc: 'Tonos miel dorada y hojas verdes', slot: 'rug', value: 'sunflower' },
+        { id: 'rug_rose',       cat: 'style', icon: '💗', name: 'Alfombra Rosada', price: 45, desc: 'Suave tejido pastel con bordes crema', slot: 'rug', value: 'rose' },
+        { id: 'rug_starry',     cat: 'style', icon: '🌌', name: 'Alfombra Estrellada', price: 70, desc: 'Azul medianoche con destellos dorados', slot: 'rug', value: 'starry' },
+
+        { id: 'sofa_classic',   cat: 'style', icon: '🛋️', name: 'Sillón Terracota', price: 0, desc: 'Cálido sillón clásico', slot: 'sofa', value: 'classic' },
+        { id: 'sofa_honey',     cat: 'style', icon: '🍯', name: 'Sillón Miel Solar', price: 60, desc: 'Mostaza dorada súper alegre', slot: 'sofa', value: 'honey' },
+        { id: 'sofa_sage',      cat: 'style', icon: '🌿', name: 'Sillón Verde Salvia', price: 60, desc: 'Estilo botánico relajante', slot: 'sofa', value: 'sage' },
+        { id: 'sofa_cream',     cat: 'style', icon: '☁️', name: 'Sillón Crema Nube', price: 65, desc: 'Acolchado clarito con cojines pastel', slot: 'sofa', value: 'cream' },
+
+        { id: 'wall_honey',     cat: 'style', icon: '🪵', name: 'Pared Madera Miel', price: 0, desc: 'Tablones cálidos estilo Stardew', slot: 'wall', value: 'honey' },
+        { id: 'wall_sunflower', cat: 'style', icon: '🌻', name: 'Tapiz Girasoles', price: 65, desc: 'Fondo crema con mini girasoles pintados', slot: 'wall', value: 'sunflower' },
+        { id: 'wall_blossom',   cat: 'style', icon: '🌸', name: 'Tapiz Floral Rosa', price: 65, desc: 'Crema vintage con florecitas sutiles', slot: 'wall', value: 'blossom' },
+        { id: 'wall_pine',      cat: 'style', icon: '🌲', name: 'Cabaña Pino Claro', price: 55, desc: 'Madera luminosa y acogedora', slot: 'wall', value: 'pine' }
+      ];
+
+      const MOOD_CHECKINS = [
+        { id: 'enamorado', label: 'Enamorado/a', emoji: '🥰', emote: 'heart', color: '#f9ced7', text: '#8c1d3d', bonus: { affection: 12, fun: 4 }, line: 'Hoy solo quiero apapacharte todo el día.' },
+        { id: 'feliz', label: 'Feliz', emoji: '😊', emote: 'sparkle', color: '#d5f2c4', text: '#245d1c', bonus: { fun: 10, calm: 6 }, line: '¡Qué buen día tenemos juntos en el valle!' },
+        { id: 'tranquilo', label: 'En paz', emoji: '🍵', emote: 'coffee', color: '#cdebf0', text: '#1b5763', bonus: { calm: 14, energy: 6 }, line: 'Me siento súper en calma estando contigo.' },
+        { id: 'cansado', label: 'Cansado/a', emoji: '😴', emote: 'zzz', color: '#e5dcf5', text: '#4a2f78', bonus: { calm: 6, energy: -4 }, line: 'Necesito un abrazo largo y una siesta contigo...' },
+        { id: 'jugueton', label: 'Juguetón/a', emoji: '🎮', emote: 'music', color: '#fce8b8', text: '#7d4a0d', bonus: { fun: 14, affection: 5 }, line: '¿Y si bailamos o plantamos girasoles ahora?' },
+        { id: 'extranando', label: 'Te extraño', emoji: '🥺', emote: 'note', color: '#fbd8c9', text: '#873318', bonus: { affection: 10, calm: 4 }, line: 'Ven para acá, te echaba muchísimo de menos.' }
+      ];
+
+      const ACTIONS = [
+        { id: 'hug', cat: 'carino', icon: '🤗', name: 'Dar abrazo', desc: '+18 Cariño · +10g', effectsSelf: { affection: 18, calm: 8, energy: -2 }, effectsOther: { affection: 20, calm: 10 }, bond: 12, gold: 10, pose: 'hug', emote: 'heart', sound: 'heart', moodlet: { icon: '🤗', label: 'Abrazo cálido', tone: 'rose' }, lines: ['¡Mmm! No hay mejor refugio en todo el valle que tus brazos.', 'Quédate así un ratito más, por favor ♥'] },
+        { id: 'kiss', cat: 'carino', icon: '😘', name: 'Beso en frente', desc: '+16 Cariño · +8g', effectsSelf: { affection: 16, calm: 6 }, effectsOther: { affection: 18, calm: 10, fun: 4 }, bond: 10, gold: 8, pose: 'kiss', emote: 'heart', sound: 'heart', moodlet: { icon: '💗', label: 'Corazón tibio', tone: 'rose' }, lines: ['¡Ay, me pusiste rojito/a! Qué detalle tan lindo.', 'Los besitos en la frente son pura magia ♥'] },
+        { id: 'cuddle', cat: 'carino', icon: '🛋️', name: 'Acurrucarse', desc: '+15 Cariño · +14 Energía', effectsSelf: { affection: 15, energy: 14, calm: 12 }, effectsOther: { affection: 15, energy: 14, calm: 12 }, bond: 14, gold: 12, pose: 'sofa', emote: 'heart', sound: 'cozy', moodlet: { icon: '🧸', label: 'Acurrucados', tone: 'amber' }, lines: ['El sillón, la chimenea y tú... plan perfecto.', 'Aquí juntitos el tiempo pasa más bonito.'] },
+        { id: 'compliment', cat: 'carino', icon: '✨', name: 'Decir cumplido', desc: '+14 Cariño · +10 Div.', effectsSelf: { affection: 14, fun: 10 }, effectsOther: { affection: 16, fun: 12, calm: 4 }, bond: 9, gold: 8, pose: 'chat', emote: 'sparkle', sound: 'heart', moodlet: { icon: '✨', label: 'Con brillo', tone: 'green' }, lines: ['¡Oye! Eso es lo más lindo que me han dicho hoy.', 'Tú eres mi persona favorita en este mundo ♥'] },
+
+        { id: 'coffee', cat: 'cuidar', icon: '☕', name: 'Preparar café/té', desc: '+22 Energía · +12 Calma', effectsSelf: { energy: 22, calm: 12, affection: 6 }, effectsOther: { energy: 20, calm: 14, affection: 8 }, bond: 10, gold: 10, pose: 'table', emote: 'coffee', sound: 'cozy', moodlet: { icon: '☕', label: 'Bebida calentita', tone: 'amber' }, lines: ['¡Huele delicioso! Justo lo que necesitábamos.', 'Chocamos tacitas por un día bonito juntos.'] },
+        { id: 'cook', cat: 'cuidar', icon: '🍲', name: 'Cocinar juntos', desc: '+18 Calma · +15g', effectsSelf: { calm: 18, fun: 12, affection: 10, energy: -6 }, effectsOther: { calm: 20, fun: 12, affection: 12, energy: -4 }, bond: 15, gold: 15, pose: 'kitchen', emote: 'sparkle', sound: 'cozy', moodlet: { icon: '🍲', label: 'Chefs del valle', tone: 'green' }, lines: ['¡Somos el mejor equipo en la cocina! Quedó exquisito.', 'Huele a hogar de verdad en toda la cabaña.'] },
+        { id: 'nap', cat: 'cuidar', icon: '🌙', name: 'Siesta juntos', desc: '+30 Energía · +14 Calma', effectsSelf: { energy: 30, calm: 14, affection: 8 }, effectsOther: { energy: 30, calm: 14, affection: 8 }, bond: 10, gold: 8, pose: 'sofa_nap', emote: 'zzz', sound: 'cozy', moodlet: { icon: '😴', label: 'Descansados', tone: 'blue' }, lines: ['Zzz... descansar a tu lado recarga todas mis pilas.', '¡Despertamos renovados y con buen ánimo!'] },
+        { id: 'massage', cat: 'cuidar', icon: '🌿', name: 'Dar masaje', desc: '+22 Calma · +14 Cariño', effectsSelf: { calm: 12, affection: 14, energy: -5 }, effectsOther: { calm: 26, affection: 16, energy: 8 }, bond: 13, gold: 12, pose: 'hug', emote: 'sparkle', sound: 'cozy', moodlet: { icon: '🌿', label: 'Cero estrés', tone: 'green' }, lines: ['¡Uff, tienes manos mágicas! Se me fue todo el cansancio.', 'Qué consentido/a me tienes, te amo muchísimo.'] },
+
+        { id: 'dance', cat: 'jugar', icon: '💃', name: 'Bailar lento', desc: '+20 Div. · +16 Cariño', effectsSelf: { fun: 20, affection: 16, energy: -8, calm: 6 }, effectsOther: { fun: 20, affection: 18, energy: -6, calm: 8 }, bond: 16, gold: 14, pose: 'dance', emote: 'music', sound: 'playful', moodlet: { icon: '🎵', label: 'Ritmo de dos', tone: 'rose' }, lines: ['No importa si pisamos mal, bailar contigo es mi canción favorita.', 'Parecemos escena de película romántica pixelada ♪'] },
+        { id: 'games', cat: 'jugar', icon: '🎮', name: 'Jugar consola', desc: '+26 Div. · +12g', effectsSelf: { fun: 26, energy: -8, affection: 8 }, effectsOther: { fun: 26, energy: -8, affection: 8 }, bond: 11, gold: 12, pose: 'sofa', emote: 'music', sound: 'playful', moodlet: { icon: '🎮', label: 'Co-op épico', tone: 'amber' }, lines: ['¡Revancha! Esta vez sí pasamos el nivel juntos.', '¡Victoria compartida! Choca esos cinco.'] },
+        { id: 'joke', cat: 'jugar', icon: '😄', name: 'Contar chiste', desc: '+22 Div. · +8g', effectsSelf: { fun: 22, calm: 6, affection: 6 }, effectsOther: { fun: 24, calm: 8, affection: 8 }, bond: 8, gold: 8, pose: 'chat', emote: 'sparkle', sound: 'playful', moodlet: { icon: '😄', label: 'Risa contagiosa', tone: 'green' }, lines: ['¡Jajaja! No puedo con tus ocurrencias.', 'Tu risa es mi sonido favorito en todo el valle.'] },
+        { id: 'pet_together', cat: 'jugar', icon: '🐾', name: 'Mimar mascota', desc: '+16 Div. · +16 Calma', effectsSelf: { fun: 16, calm: 16, affection: 6 }, effectsOther: { fun: 16, calm: 16, affection: 6 }, bond: 10, gold: 10, pose: 'pet', emote: 'heart', sound: 'purr', moodlet: { icon: '🐾', label: 'Familia feliz', tone: 'amber' }, lines: ['¡Mira qué feliz está nuestra mascota!', 'Nuestra pequeña familia del valle es lo máximo.'] },
+
+        { id: 'sunflower_picnic', cat: 'especial', icon: '🌻', name: 'Picnic Girasoles', desc: '+24 Cariño · +18 Calma', effectsSelf: { affection: 24, calm: 18, fun: 12 }, effectsOther: { affection: 24, calm: 18, fun: 12 }, bond: 18, gold: 14, pose: 'window', emote: 'flower', sound: 'cozy', moodlet: { icon: '🌻', label: 'Tarde dorada', tone: 'amber' }, lines: ['Un picnic rodeados de girasoles contigo es un sueño ♥', 'Qué paz ver los girasoles moverse con la brisa.'] },
+        { id: 'stargaze', cat: 'especial', icon: '🌠', name: 'Mirar el cielo', desc: '+20 Calma · +16 Cariño', effectsSelf: { calm: 20, affection: 16, energy: 4 }, effectsOther: { calm: 20, affection: 16, energy: 4 }, bond: 15, gold: 12, pose: 'window', emote: 'sparkle', sound: 'cozy', moodlet: { icon: '🌠', label: 'Soñando juntos', tone: 'blue' }, lines: ['Mira qué bonita vista... qué suerte compartirla contigo.', 'Pide un deseo por nuestro próximo capítulo juntos.'] },
+        { id: 'promise', cat: 'especial', icon: '💍', name: 'Brindis (20g)', desc: '+20 Cariño · +15 Todo', cost: 20, effectsSelf: { affection: 20, energy: 15, fun: 15, calm: 15 }, effectsOther: { affection: 20, energy: 15, fun: 15, calm: 15 }, bond: 28, gold: 0, pose: 'table', emote: 'heart', sound: 'heart', moodlet: { icon: '✨', label: 'Promesa dulce', tone: 'rose' }, lines: ['¡Salud por nosotros, por cuidarnos y elegirnos cada día!', 'Por mil aventuras más en nuestro pequeño Valle de Dos ♥'] },
+        { id: 'newday', cat: 'especial', icon: '🌅', name: 'Nuevo día (+Racha)', desc: 'Crece el huerto · +25g', effectsSelf: { energy: 28, calm: 10 }, effectsOther: { energy: 28, calm: 10 }, bond: 10, gold: 25, pose: 'window', emote: 'sparkle', sound: 'cozy', advanceDay: true, moodlet: { icon: '🌅', label: 'Amanecer juntos', tone: 'amber' }, lines: ['¡Buenos días! Tus girasoles y cultivos regados crecieron durante la noche 🌻', '¡Racha aumentada! Qué bonito despertar contigo otra vez.'] }
+      ];
+
+      function createDefaultPlots() {
+        const plots = Array.from({ length: 12 }, () => ({ crop: null, stage: 0, watered: false, progress: 0 }));
+        plots[0] = { crop: 'sunflower', stage: 3, watered: true, progress: 0 };
+        plots[1] = { crop: 'sf_velvet', stage: 3, watered: true, progress: 0 };
+        plots[2] = { crop: 'sf_teddy', stage: 2, watered: true, progress: 0 };
+        plots[4] = { crop: 'sf_lemon', stage: 1, watered: false, progress: 0 };
+        plots[5] = { crop: 'sf_moon', stage: 2, watered: true, progress: 0 };
+        return plots;
+      }
+
+      function createDefaultMissionProgress() {
+        return {
+          carinoCount: 0, sunflowersPlanted: 0, waterCount: 0, giftsSent: 0,
+          petCount: 0, harvestMission: 0, notesSent: 0, cozyFunCount: 0,
+          decorBought: 0, sunflowersHarvested: 0
+        };
+      }
+
+      function createDefaultState() {
+        return {
+          version: 3,
+          updatedAt: Date.now(),
+          day: 1,
+          streak: 1,
+          seasonIndex: 0,
+          timeIndex: 0,
+          scene: 'cottage',
+          gold: 180,
+          bondXP: 45,
+          fireLit: true,
+          tableFlower: 'sunflower',
+          petType: 'ginger',
+          petName: 'Mochi',
+          activePartner: 0,
+          editingPartner: 0,
+          selectedCategory: 'carino',
+          selectedShopCat: 'decor',
+          selectedSeed: 'sunflower',
+          ownedItems: ['rug_classic', 'sofa_classic', 'wall_honey'],
+          activeDecor: [],
+          roomStyle: { rug: 'classic', sofa: 'classic', wall: 'honey' },
+          seeds: {
+            sunflower: 3, sf_teddy: 2, sf_velvet: 2, sf_lemon: 2, sf_sunset: 1, sf_moon: 1,
+            strawberry: 2, tulip: 2, pumpkin: 1, starfruit: 0
+          },
+          harvestCount: 0,
+          plots: createDefaultPlots(),
+          missionProgress: createDefaultMissionProgress(),
+          claimedMissions: [],
+          missionsCompletedTotal: 0,
+          giftHistory: { g_sunflower_bouquet: 1 },
+          partners: [
+            {
+              id: 0, name: 'Alex', skin: '#f2c6a0', hair: '#5d3720', hairStyle: 'wolfcut',
+              shirt: '#4e8c67', pants: '#435370', outfitStyle: 'sweater', accessory: 'glasses',
+              needs: { affection: 78, energy: 84, fun: 72, calm: 80 }, checkinMood: 'feliz',
+              moodlets: [{ icon: '🌻', label: 'Jardín solar', tone: 'amber', expiresAt: Date.now() + 300000 }]
+            },
+            {
+              id: 1, name: 'Sofi', skin: '#fce0c8', hair: '#9c5a2b', hairStyle: 'long',
+              shirt: '#d16c85', pants: '#52446e', outfitStyle: 'overalls', accessory: 'sunflower_crown',
+              needs: { affection: 84, energy: 78, fun: 76, calm: 85 }, checkinMood: 'enamorado',
+              moodlets: [{ icon: '💕', label: 'Contigo siempre', tone: 'rose', expiresAt: Date.now() + 300000 }]
+            }
+          ],
+          notes: [{ from: 'Sofi', text: '¡Mira el jardín! Ya florecieron un Girasol Dorado y un Girasol Terciopelo 🌻🍷', time: 'Hoy' }]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            roomStyle: { ...def.roomStyle, ...(parsed.roomStyle || {}) },
+            seeds: { ...def.seeds, ...(parsed.seeds || {}) },
+            missionProgress: { ...def.missionProgress, ...(parsed.missionProgress || {}) },
+            claimedMissions: Array.isArray(parsed.claimedMissions) ? parsed.claimedMissions : [],
+            giftHistory: { ...def.giftHistory, ...(parsed.giftHistory || {}) },
+            ownedItems: Array.isArray(parsed.ownedItems) ? parsed.ownedItems : def.ownedItems,
+            activeDecor: Array.isArray(parsed.activeDecor) ? parsed.activeDecor : def.activeDecor,
+            plots: Array.isArray(parsed.plots) && parsed.plots.length === 12 ? parsed.plots : def.plots,
+            partners: parsed.partners && parsed.partners.length === 2
+              ? parsed.partners.map((p, i) => ({ ...def.partners[i], ...p }))
+              : def.partners,
+            notes: Array.isArray(parsed.notes) ? parsed.notes : def.notes
+          };
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState(broadcast = true) {
+        state.updatedAt = Date.now();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        if (broadcast) SyncEngine.pushState();
+      }
+
+      function trackMission(metric, amount = 1) {
+        if (!state.missionProgress) state.missionProgress = createDefaultMissionProgress();
+        state.missionProgress[metric] = (state.missionProgress[metric] || 0) + amount;
+      }
+
+      // ============================================================
+      // 3. REAL-TIME SYNC ENGINE (Local BroadcastChannel + Firebase SSE + Supabase REST)
+      // ============================================================
+      const SyncEngine = (() => {
+        let cfg = loadCfg();
+        let bc = null, fbSource = null, sbPollTimer = null, pushDebounce = null;
+        let statusText = 'Local activo', connected = true;
+        const logs = [];
+
+        function genRoomCode() {
+          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          let code = 'VALLE-';
+          for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+          return code;
+        }
+
+        function loadCfg() {
+          const params = new URLSearchParams(window.location.search);
+          const urlRoom = params.get('sala'), urlFb = params.get('fb'), urlPartner = params.get('soy');
+          if (urlPartner === '1' || urlPartner === '2') state.activePartner = Number(urlPartner) - 1;
+          try {
+            const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            const fb = (urlFb || parsed.firebaseUrl || '').trim();
+            const provider = urlFb ? 'firebase' : (parsed.provider || 'local');
+            return {
+              roomCode: (urlRoom || parsed.roomCode || genRoomCode()).toUpperCase().replace(/[^A-Z0-9-]/g, ''),
+              provider, firebaseUrl: fb, supabaseUrl: parsed.supabaseUrl || '', supabaseKey: parsed.supabaseKey || ''
+            };
+          } catch {
+            return { roomCode: (urlRoom || genRoomCode()).toUpperCase(), provider: urlFb ? 'firebase' : 'local', firebaseUrl: urlFb || '', supabaseUrl: '', supabaseKey: '' };
+          }
+        }
+        function saveCfg() { try { localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg)); } catch {} }
+        function log(msg) {
+          const now = new Date();
+          const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+          logs.unshift(`[${ts}] ${msg}`);
+          if (logs.length > 15) logs.pop();
+          renderSyncUI();
+        }
+        function setStatus(text, ok = true) { statusText = text; connected = ok; renderSyncUI(); }
+        function disconnect() {
+          if (bc) { try { bc.close(); } catch {} bc = null; }
+          if (fbSource) { try { fbSource.close(); } catch {} fbSource = null; }
+          if (sbPollTimer) { clearInterval(sbPollTimer); sbPollTimer = null; }
+        }
+        function applyRemoteState(remote, senderName) {
+          if (!remote || !remote.updatedAt || remote._sender === CLIENT_ID || remote.updatedAt <= (state.updatedAt || 0)) return;
+          const keepLocalActive = state.activePartner, keepLocalScene = state.scene, keepEdit = state.editingPartner;
+          const def = createDefaultState();
+          state = {
+            ...def, ...remote,
+            activePartner: keepLocalActive, scene: keepLocalScene, editingPartner: keepEdit,
+            roomStyle: { ...def.roomStyle, ...(remote.roomStyle || {}) },
+            seeds: { ...def.seeds, ...(remote.seeds || {}) },
+            missionProgress: { ...def.missionProgress, ...(remote.missionProgress || {}) },
+            giftHistory: { ...def.giftHistory, ...(remote.giftHistory || {}) },
+            plots: Array.isArray(remote.plots) && remote.plots.length === 12 ? remote.plots : state.plots
+          };
+          saveState(false);
+          AudioEngine.cozy();
+          log(`Sincronizado desde ${senderName || 'tu pareja'}`);
+          renderUI();
+        }
+        function handlePing(payload) {
+          if (!payload || payload.sender === CLIENT_ID) return;
+          AudioEngine.heart();
+          const otherIdx = 1 - state.activePartner;
+          world.chars[otherIdx].emote = 'heart'; world.chars[otherIdx].emoteTimer = 150;
+          spawnParticles(world.chars[otherIdx].x, world.chars[otherIdx].y - 26, 'heart', 8);
+          setDialogue(otherIdx, `💓 ¡${payload.name} te envió un latido en tiempo real!`, '🌐 En línea');
+          log(`💓 Latido recibido de ${payload.name}`);
+        }
+        function connect() {
+          disconnect(); saveCfg();
+          if (typeof BroadcastChannel !== 'undefined') {
+            bc = new BroadcastChannel(`valle_de_dos_${cfg.roomCode}`);
+            bc.onmessage = (ev) => {
+              const data = ev.data;
+              if (!data) return;
+              if (data.type === 'state') applyRemoteState(data.payload, data.senderName);
+              if (data.type === 'ping') handlePing(data.payload);
+            };
+          }
+          if (cfg.provider === 'local') { setStatus(`Local · ${cfg.roomCode}`, true); log(`Sala local ${cfg.roomCode} lista`); return; }
+          if (cfg.provider === 'firebase') {
+            const base = cfg.firebaseUrl.trim().replace(/\/+$/, '');
+            if (!base.startsWith('http')) { setStatus('Falta URL Firebase', false); return; }
+            setStatus('Conectando Firebase...', true);
+            try {
+              fbSource = new EventSource(`${base}/rooms/${encodeURIComponent(cfg.roomCode)}.json`);
+              fbSource.addEventListener('put', (e) => {
+                try {
+                  const msg = JSON.parse(e.data);
+                  if (msg && msg.data && msg.data.state) applyRemoteState(msg.data.state, msg.data.senderName);
+                  if (msg && msg.data && msg.data.ping && msg.data.ping.ts > Date.now() - 10000) handlePing(msg.data.ping);
+                } catch {}
+              });
+              fbSource.onopen = () => { setStatus(`Firebase · ${cfg.roomCode}`, true); log(`En vivo vía Firebase (${cfg.roomCode})`); };
+              fbSource.onerror = () => { setStatus('Firebase sin red', false); };
+            } catch { setStatus('Error Firebase', false); }
+            return;
+          }
+          if (cfg.provider === 'supabase') {
+            const base = cfg.supabaseUrl.trim().replace(/\/+$/, ''), key = cfg.supabaseKey.trim();
+            if (!base.startsWith('http') || !key) { setStatus('Faltan credenciales', false); return; }
+            setStatus(`Supabase · ${cfg.roomCode}`, true);
+            const pull = async () => {
+              try {
+                const res = await fetch(`${base}/rest/v1/couple_rooms?room_code=eq.${encodeURIComponent(cfg.roomCode)}&select=*`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+                if (!res.ok) throw new Error();
+                const rows = await res.json();
+                if (rows && rows[0] && rows[0].state_json) applyRemoteState(rows[0].state_json, rows[0].updated_by);
+                setStatus(`Supabase · ${cfg.roomCode}`, true);
+              } catch { setStatus('Supabase sin red', false); }
+            };
+            pull(); sbPollTimer = setInterval(pull, 3500);
+          }
+        }
+        function pushState() {
+          const senderName = state.partners[state.activePartner]?.name || 'Pareja';
+          const snapshot = { ...state, _sender: CLIENT_ID };
+          if (bc) { try { bc.postMessage({ type: 'state', payload: snapshot, senderName }); } catch {} }
+          if (cfg.provider === 'local') return;
+          clearTimeout(pushDebounce);
+          pushDebounce = setTimeout(async () => {
+            if (cfg.provider === 'firebase' && cfg.firebaseUrl.startsWith('http')) {
+              const base = cfg.firebaseUrl.trim().replace(/\/+$/, '');
+              fetch(`${base}/rooms/${encodeURIComponent(cfg.roomCode)}.json`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state: snapshot, senderName, updatedAt: Date.now() }) }).catch(() => {});
+            } else if (cfg.provider === 'supabase' && cfg.supabaseUrl.startsWith('http') && cfg.supabaseKey) {
+              const base = cfg.supabaseUrl.trim().replace(/\/+$/, '');
+              fetch(`${base}/rest/v1/couple_rooms`, {
+                method: 'POST',
+                headers: { apikey: cfg.supabaseKey, Authorization: `Bearer ${cfg.supabaseKey}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+                body: JSON.stringify({ room_code: cfg.roomCode, state_json: snapshot, updated_by: senderName, updated_at: new Date().toISOString() })
+              }).catch(() => {});
+            }
+          }, 350);
+        }
+        function sendPing() {
+          const name = state.partners[state.activePartner]?.name || 'Tu pareja';
+          const pingPayload = { sender: CLIENT_ID, name, ts: Date.now() };
+          if (bc) { try { bc.postMessage({ type: 'ping', payload: pingPayload }); } catch {} }
+          if (cfg.provider === 'firebase' && cfg.firebaseUrl.startsWith('http')) {
+            const base = cfg.firebaseUrl.trim().replace(/\/+$/, '');
+            fetch(`${base}/rooms/${encodeURIComponent(cfg.roomCode)}/ping.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pingPayload) }).catch(() => {});
+          }
+          AudioEngine.heart();
+          const ch = world.chars[state.activePartner];
+          ch.emote = 'heart'; ch.emoteTimer = 110;
+          spawnParticles(ch.x, ch.y - 26, 'heart', 6);
+          log(`💓 Enviaste un latido a ${cfg.roomCode}`);
+        }
+        return {
+          get cfg() { return cfg; }, get statusText() { return statusText; }, get connected() { return connected; }, get logs() { return logs; },
+          genRoomCode, connect, pushState, sendPing, updateCfg(patch) { cfg = { ...cfg, ...patch }; saveCfg(); }
+        };
+      })();
+
+      // ============================================================
+      // 4. WORLD STATE & COORDINATES
+      // ============================================================
+      const GARDEN_GRID = { cols: 4, rows: 3, startX: 68, startY: 108, cellW: 46, cellH: 26, plotW: 36, plotH: 20 };
+
+      const world = {
+        tick: 0,
+        chars: [
+          { x: 126, y: 146, tx: 126, ty: 146, facing: 1, walkPhase: 0, sitting: false, sleeping: false, dancing: false, hugTimer: 0, emote: null, emoteTimer: 0, blinkTimer: 90 },
+          { x: 194, y: 146, tx: 194, ty: 146, facing: -1, walkPhase: 0, sitting: false, sleeping: false, dancing: false, hugTimer: 0, emote: null, emoteTimer: 0, blinkTimer: 140 }
+        ],
+        pet: { x: 84, y: 122, tx: 84, ty: 122, facing: 1, walkPhase: 0, restTimer: 220 },
+        particles: [],
+        weather: Array.from({ length: 24 }, () => ({ x: Math.random() * 320, y: Math.random() * 190, vx: -0.1 - Math.random() * 0.14, vy: 0.14 + Math.random() * 0.2, phase: Math.random() * 6.28 })),
+        clouds: [{ x: 40, y: 18, w: 26, speed: 0.05 }, { x: 168, y: 24, w: 20, speed: 0.035 }, { x: 256, y: 15, w: 24, speed: 0.04 }],
+        stars: Array.from({ length: 28 }, (_, i) => ({ x: 10 + ((i * 23) % 300), y: 6 + ((i * 11) % 44), phase: i * 0.7 })),
+        actionTimer: 0,
+        aiTimer: 260
+      };
+
+      function spawnParticles(x, y, type, count = 6) {
+        for (let i = 0; i < count; i++) {
+          world.particles.push({ x: x + (Math.random() - 0.5) * 18, y: y + (Math.random() - 0.5) * 8, vx: (Math.random() - 0.5) * 0.28, vy: -0.22 - Math.random() * 0.28, type, life: 50 + Math.random() * 35 });
+        }
+      }
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+      function getPartnerMood(partner) {
+        const n = partner.needs;
+        const avg = Math.round((n.affection + n.energy + n.fun + n.calm) / 4);
+        if (n.energy < 25) return { label: 'Con sueño', color: '#e2d4f8', text: '#4a2b78', plumbob: '#a67de8', avg };
+        if (n.affection < 30) return { label: 'Quiere mimo', color: '#fad0c8', text: '#8c281c', plumbob: '#f06c5b', avg };
+        if (avg >= 82) return { label: 'Radiante ♥', color: '#c8f2b8', text: '#1d5b16', plumbob: '#3ee05c', avg };
+        if (avg >= 64) return { label: 'Feliz', color: '#dff5b8', text: '#346113', plumbob: '#88db3b', avg };
+        if (avg >= 45) return { label: 'Relajado/a', color: '#fbe9b4', text: '#734b0c', plumbob: '#f0c435', avg };
+        return { label: 'Bajoneado/a', color: '#f7c5b2', text: '#7f2b16', plumbob: '#e87946', avg };
+      }
+
+      // ============================================================
+      // 5. 16-BIT PIXEL ART RENDERER (COTTAGE, GARDEN, 8 PETS, 10 HAIRSTYLES)
+      // ============================================================
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      function px(c, x, y, w, h, color) { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+      function shadeHex(hex, amount) {
+        const num = parseInt(hex.slice(1), 16);
+        return `rgb(${clamp((num >> 16) + amount, 0, 255)},${clamp(((num >> 8) & 0xff) + amount, 0, 255)},${clamp((num & 0xff) + amount, 0, 255)})`;
+      }
+      function hasDecor(id) { return state.activeDecor && state.activeDecor.includes(id); }
+
+      function drawWindow() {
+        const season = SEASONS[state.seasonIndex], time = TIMES[state.timeIndex];
+        const wx = 112, wy = 14, ww = 96, wh = 48;
+        for (let i = 0; i < 6; i++) {
+          let col = i < 3 ? time.skyTop : time.skyBot;
+          if (i === 2) col = time.id === 'sunset' ? '#b86878' : (time.id === 'night' ? '#20284f' : '#96ccf0');
+          if (i === 3) col = time.id === 'sunset' ? '#d97a6e' : (time.id === 'night' ? '#27315c' : '#b5ddf5');
+          px(ctx, wx, wy + Math.floor((wh * i) / 6), ww, Math.ceil(wh / 6) + 1, col);
+        }
+        if (time.id === 'night') {
+          world.stars.slice(0, 14).forEach(s => {
+            if (Math.sin(world.tick * 0.06 + s.phase) > -0.2) px(ctx, wx + (s.x % (ww - 8)) + 4, wy + (s.y % 26) + 3, 1, 1, '#fff8cf');
+          });
+          px(ctx, wx + 74, wy + 7, 7, 7, '#fff2b0'); px(ctx, wx + 77, wy + 7, 5, 5, time.skyTop);
+        } else {
+          const sunY = time.id === 'sunset' ? wy + 24 : wy + 8;
+          px(ctx, wx + 73, sunY, 8, 8, time.id === 'sunset' ? '#ffb35c' : '#fff08a');
+        }
+        px(ctx, wx, wy + 31, ww, 17, season.hillFar);
+        px(ctx, wx, wy + 38, ww, 10, season.hillNear);
+        [122, 134, 178, 192].forEach((tx, idx) => {
+          const ty = wy + 29 + (idx % 2) * 3;
+          px(ctx, tx + 2, ty + 8, 2, 4, '#5a341c'); px(ctx, tx + 1, ty + 2, 4, 3, season.tree); px(ctx, tx, ty + 5, 6, 3, season.tree);
+        });
+        px(ctx, wx - 3, wy - 3, ww + 6, 4, '#6e3d1d'); px(ctx, wx - 3, wy + wh - 1, ww + 6, 5, '#7e4823');
+        px(ctx, wx - 3, wy, 4, wh, '#6e3d1d'); px(ctx, wx + ww - 1, wy, 4, wh, '#6e3d1d');
+        px(ctx, wx + Math.floor(ww / 2) - 1, wy, 3, wh, '#7c4722'); px(ctx, wx, wy + 24, ww, 3, '#7c4722');
+        px(ctx, wx - 2, wy, 12, wh - 2, '#6f9674'); px(ctx, wx + 2, wy, 3, wh - 2, '#5a7f60');
+        px(ctx, wx + ww - 10, wy, 12, wh - 2, '#6f9674'); px(ctx, wx + ww - 5, wy, 3, wh - 2, '#5a7f60');
+        if (hasDecor('heart_garland')) {
+          for (let gx = wx - 4; gx <= wx + ww + 2; gx += 12) {
+            const gy = wy - 5 + Math.round(Math.sin(gx * 0.12) * 1.5);
+            px(ctx, gx, gy, 3, 2, '#ff6b85'); px(ctx, gx + 1, gy + 2, 1, 1, '#d93d5a');
+          }
+        }
+      }
+
+      function drawCottageBackground() {
+        const time = TIMES[state.timeIndex];
+        const wallStyle = state.roomStyle.wall || 'honey';
+        if (wallStyle === 'sunflower') {
+          px(ctx, 0, 0, 320, 88, '#f5e6bf');
+          for (let x = 10; x < 316; x += 22) {
+            for (let y = 14; y < 64; y += 18) {
+              px(ctx, x, y, 4, 4, '#f5c22e');
+              px(ctx, x + 1, y + 1, 2, 2, '#6b3b1b');
+              px(ctx, x + 1, y + 4, 2, 2, '#5a9c4b');
+            }
+          }
+        } else if (wallStyle === 'blossom') {
+          px(ctx, 0, 0, 320, 88, '#f0dfc1');
+          for (let x = 8; x < 320; x += 18) {
+            for (let y = 14; y < 66; y += 16) {
+              px(ctx, x, y, 2, 2, '#e69ab0'); px(ctx, x + 2, y + 1, 1, 1, '#94b888');
+            }
+          }
+        } else if (wallStyle === 'pine') {
+          px(ctx, 0, 0, 320, 88, '#dbb484');
+          for (let x = 0; x < 320; x += 12) { px(ctx, x, 0, 1, 88, '#bf9665'); px(ctx, x + 1, 0, 1, 88, '#e8c499'); }
+        } else {
+          px(ctx, 0, 0, 320, 88, '#c58a51');
+          for (let x = 0; x < 320; x += 12) { px(ctx, x, 0, 1, 88, '#a66d3a'); px(ctx, x + 1, 0, 1, 88, '#d49a62'); }
+        }
+
+        px(ctx, 0, 0, 320, 8, '#6a3b1c'); px(ctx, 0, 7, 320, 2, '#4a2610');
+        px(ctx, 0, 68, 320, 3, '#7a4521'); px(ctx, 0, 71, 320, 17, '#9e6434'); px(ctx, 0, 86, 320, 3, '#572f14');
+
+        for (let x = 14; x < 310; x += 22) {
+          const drop = Math.round(Math.sin((x / 310) * Math.PI * 3) * 2) + 9;
+          px(ctx, x, drop, 2, 2, time.lampOn ? '#ffe484' : '#d8ba84');
+          if (time.lampOn) { ctx.fillStyle = 'rgba(255, 224, 120, 0.22)'; ctx.fillRect(x - 3, drop - 2, 8, 7); }
+        }
+
+        px(ctx, 0, 89, 320, 111, '#b57842');
+        const plankColors = ['#bc7f47', '#ad713c', '#c2854d', '#a66936'];
+        for (let row = 0; row < 12; row++) {
+          const y = 89 + row * 10;
+          px(ctx, 0, y, 320, 9, plankColors[row % plankColors.length]);
+          px(ctx, 0, y + 9, 320, 1, '#845026');
+          for (let x = (row % 2) * 28; x < 320; x += 56) px(ctx, x, y, 1, 9, '#8c562a');
+        }
+
+        drawWindow();
+
+        if (hasDecor('cuckoo_clock')) {
+          px(ctx, 84, 24, 14, 16, '#6e3c1b'); px(ctx, 86, 22, 10, 3, '#8c4f24');
+          px(ctx, 87, 27, 8, 8, '#fff2d4'); px(ctx, 90, 29, 1, 3, '#3b2110'); px(ctx, 91, 31, 2, 1, '#3b2110');
+          px(ctx, 90 + Math.round(Math.sin(world.tick * 0.12) * 2), 40, 2, 5, '#d9a441');
+        }
+
+        // Fireplace
+        const fx = 20, fy = 26;
+        px(ctx, fx + 8, 8, 38, 22, '#7c7068'); px(ctx, fx, fy, 54, 65, '#8c7f76');
+        [[2,4,14,9,'#9e9188'],[18,4,16,9,'#7a6e66'],[36,4,16,9,'#968980'],[2,15,10,9,'#7a6e66'],[14,15,18,9,'#a1948b'],[34,15,18,9,'#82766d']].forEach(([sx,sy,sw,sh,col]) => px(ctx, fx+sx, fy+sy, sw, sh, col));
+        px(ctx, fx - 3, fy + 16, 60, 5, '#6d3b1b'); px(ctx, fx - 2, fy + 16, 58, 2, '#995b2d');
+        px(ctx, fx + 21, fy + 5, 12, 11, '#5a2e13'); px(ctx, fx + 23, fy + 7, 8, 7, '#f7e4bc');
+        px(ctx, fx + 24, fy + 9, 2, 3, state.partners[0].shirt); px(ctx, fx + 28, fy + 9, 2, 3, state.partners[1].shirt); px(ctx, fx + 26, fy + 8, 2, 2, '#e65568');
+        px(ctx, fx + 14, fy + 34, 26, 30, '#2a1811'); px(ctx, fx + 12, fy + 62, 30, 5, '#6c6058'); px(ctx, fx + 18, fy + 56, 18, 4, '#5e351a');
+        if (state.fireLit) {
+          const f = Math.floor(world.tick / 6) % 3;
+          const glow = ctx.createRadialGradient(fx + 27, fy + 58, 4, fx + 27, fy + 72, 54);
+          glow.addColorStop(0, 'rgba(255, 165, 60, 0.34)'); glow.addColorStop(1, 'rgba(255, 120, 30, 0)');
+          ctx.fillStyle = glow; ctx.fillRect(fx - 20, fy + 25, 105, 85);
+          px(ctx, fx + 19, fy + 48 - f, 16, 9 + f, '#e85826'); px(ctx, fx + 21, fy + 45 + (f === 1 ? -2 : 0), 12, 10, '#f7952c'); px(ctx, fx + 23, fy + 49, 8, 7, '#ffe169');
+          if (world.tick % 24 === 0) spawnParticles(fx + 27, fy + 44, 'ember', 1);
+        }
+
+        if (hasDecor('pet_bed')) { px(ctx, 64, 108, 24, 12, '#8c4b32'); px(ctx, 67, 110, 18, 8, '#f5d7a8'); }
+
+        // Tall Sunflower Floor Vase (right of sofa/window!)
+        if (hasDecor('sunflower_vase')) {
+          const vx = 210, vy = 82;
+          px(ctx, vx + 3, vy + 10, 8, 12, '#c97844');
+          px(ctx, vx + 2, vy + 8, 10, 3, '#e0915c');
+          px(ctx, vx + 6, vy - 2, 2, 10, '#448c42');
+          px(ctx, vx + 3, vy - 7, 8, 8, '#ffd230');
+          px(ctx, vx + 5, vy - 5, 4, 4, '#5c3317');
+          px(ctx, vx + 1, vy - 2, 5, 5, '#f5b82e');
+          px(ctx, vx + 2, vy - 1, 3, 3, '#5c3317');
+        }
+
+        // Bookshelf
+        const bx = 228, by = 22;
+        px(ctx, bx, by, 42, 68, '#6e3d1c'); px(ctx, bx + 2, by + 2, 38, 64, '#4e2912');
+        const bookPalette = ['#c94d4d', '#4c8c64', '#4d78ad', '#d69d3b', '#915c99', '#d46c84', '#e8d7b0'];
+        for (let shelf = 0; shelf < 4; shelf++) {
+          const sy = by + 4 + shelf * 15;
+          px(ctx, bx + 2, sy + 11, 38, 3, '#8c5228');
+          for (let b = 0; b < 8; b++) {
+            const bh = 8 + ((shelf * 3 + b * 5) % 4);
+            px(ctx, bx + 3 + b * 4.5, sy + 11 - bh, 4, bh, bookPalette[(shelf * 5 + b) % bookPalette.length]);
+          }
+        }
+
+        if (hasDecor('aquarium')) {
+          const ax = 224, ay = 86;
+          px(ctx, ax, ay, 42, 24, '#5e3418'); px(ctx, ax + 2, ay + 2, 38, 15, '#59b5d9'); px(ctx, ax + 2, ay + 13, 38, 4, '#d9be8b');
+          px(ctx, ax + 6, ay + 8, 2, 6, '#3c9152'); px(ctx, ax + 32, ay + 9, 2, 5, '#3c9152');
+          px(ctx, ax + 8 + Math.round((Math.sin(world.tick * 0.04) * 0.5 + 0.5) * 20), ay + 6, 4, 2, '#ff7b3b');
+          px(ctx, ax + 8 + Math.round((Math.cos(world.tick * 0.03) * 0.5 + 0.5) * 18), ay + 10, 3, 2, '#ffe052');
+        }
+
+        // Kitchenette Counter
+        const kx = 276, ky = 78;
+        px(ctx, kx, ky, 38, 42, '#7d4721'); px(ctx, kx + 2, ky + 10, 34, 30, '#9e6234'); px(ctx, kx - 2, ky, 42, 8, '#e3cfa6');
+        px(ctx, kx + 6, ky - 6, 9, 6, '#c45245'); px(ctx, kx + 22, ky - 4, 11, 4, '#6b3e1f'); px(ctx, kx + 24, ky - 6, 3, 3, '#e04f4f'); px(ctx, kx + 28, ky - 6, 3, 3, '#f2b830');
+
+        if (hasDecor('record_player')) {
+          const rx0 = 20, ry0 = 104;
+          px(ctx, rx0, ry0, 22, 18, '#7a4420'); px(ctx, rx0 + 2, ry0 + 2, 18, 6, '#362318'); px(ctx, rx0 + 5, ry0 + 3, 10, 4, '#1b181c'); px(ctx, rx0 + 9, ry0 + 4, 2, 2, '#e85b6a');
+          if (AudioEngine.vinylPlaying && world.tick % 24 === 0) spawnParticles(rx0 + 11, ry0 - 2, 'music', 1);
+        }
+        if (hasDecor('monstera')) {
+          const mx = 16, my = 152;
+          px(ctx, mx + 4, my + 10, 12, 10, '#c2653d'); px(ctx, mx + 2, my + 8, 16, 3, '#d97b50');
+          px(ctx, mx, my, 8, 8, '#3f8a48'); px(ctx, mx + 10, my - 2, 9, 9, '#4ea357'); px(ctx, mx + 4, my - 6, 10, 8, '#36783e');
+        }
+        if (hasDecor('retro_tv')) {
+          const tvx = 266, tvy = 148;
+          px(ctx, tvx, tvy, 30, 22, '#693c1e'); px(ctx, tvx + 3, tvy + 3, 20, 14, '#303b4f');
+          px(ctx, tvx + 5, tvy + 5, 16, 10, Math.floor(world.tick / 20) % 2 === 0 ? '#68c4d9' : '#7ad6b5');
+          px(ctx, tvx + 25, tvy + 5, 2, 2, '#e65555'); px(ctx, tvx + 25, tvy + 9, 2, 2, '#e6b84c');
+        }
+
+        // Floor Lamp
+        const lx = 90, ly = 54;
+        px(ctx, lx + 4, ly + 12, 2, 28, '#5e3418'); px(ctx, lx + 1, ly + 39, 8, 3, '#5e3418'); px(ctx, lx, ly, 10, 12, time.lampOn ? '#ffdf88' : '#e8cf9b');
+        if (time.lampOn) {
+          const lg = ctx.createRadialGradient(lx + 5, ly + 8, 2, lx + 5, ly + 22, 38);
+          lg.addColorStop(0, 'rgba(255, 224, 130, 0.35)'); lg.addColorStop(1, 'rgba(255, 210, 100, 0)');
+          ctx.fillStyle = lg; ctx.fillRect(lx - 34, ly - 10, 80, 72);
+        }
+
+        // Rug (4 styles!)
+        const rx = 98, ry = 116, rw = 124, rh = 58;
+        const rugStyle = state.roomStyle.rug || 'classic';
+        let r1 = '#d9b98c', r2 = '#b85348', r3 = '#edd7b0', r4 = '#5c8767', r5 = '#f4e3c1';
+        if (rugStyle === 'sunflower') { r1 = '#f7e5a8'; r2 = '#e6a825'; r3 = '#faefc5'; r4 = '#5a8f4a'; r5 = '#fff7d6'; }
+        if (rugStyle === 'rose')      { r1 = '#f7dce2'; r2 = '#de7690'; r3 = '#fcebf0'; r4 = '#e89eb0'; r5 = '#fff5f8'; }
+        if (rugStyle === 'starry')    { r1 = '#c4a668'; r2 = '#2c3663'; r3 = '#3d4c85'; r4 = '#232b52'; r5 = '#2d3969'; }
+        px(ctx, rx, ry, rw, rh, r1); px(ctx, rx + 3, ry + 3, rw - 6, rh - 6, r2); px(ctx, rx + 8, ry + 8, rw - 16, rh - 16, r3);
+        px(ctx, rx + 13, ry + 13, rw - 26, rh - 26, r4); px(ctx, rx + 18, ry + 18, rw - 36, rh - 36, r5);
+        if (rugStyle === 'starry') { px(ctx, rx + 26, ry + 26, 2, 2, '#ffe073'); px(ctx, rx + 92, ry + 34, 2, 2, '#ffe073'); }
+        for (let fy2 = ry + 2; fy2 < ry + rh - 2; fy2 += 4) { px(ctx, rx - 3, fy2, 3, 2, '#ebd8b7'); px(ctx, rx + rw, fy2, 3, 2, '#ebd8b7'); }
+
+        // Sofa (4 styles!)
+        const sx = 114, sy = 76;
+        const sofaStyle = state.roomStyle.sofa || 'classic';
+        let sBack = '#a64d47', sMid = '#c25e57', sCush = '#d4716a', sArm = '#99433d', p1 = '#f2d388', p2 = '#85b396';
+        if (sofaStyle === 'honey') { sBack = '#b57b1b'; sMid = '#d99a26'; sCush = '#ebb43d'; sArm = '#9e6814'; p1 = '#5a8f4a'; p2 = '#fff2c2'; }
+        if (sofaStyle === 'sage')  { sBack = '#4b7856'; sMid = '#61946d'; sCush = '#79ad84'; sArm = '#426b4c'; p1 = '#f5dfb0'; p2 = '#e89ba8'; }
+        if (sofaStyle === 'cream') { sBack = '#c9b697'; sMid = '#e6d6bc'; sCush = '#f5ead6'; sArm = '#ba9f79'; p1 = '#e88b98'; p2 = '#8bb5c9'; }
+        px(ctx, sx, sy, 92, 22, sBack); px(ctx, sx + 2, sy + 2, 88, 16, sMid);
+        px(ctx, sx + 8, sy + 18, 37, 13, sCush); px(ctx, sx + 47, sy + 18, 37, 13, sCush);
+        px(ctx, sx - 2, sy + 12, 10, 22, sArm); px(ctx, sx + 84, sy + 12, 10, 22, sArm);
+        px(ctx, sx, sy + 31, 92, 5, '#66381a');
+        px(ctx, sx + 10, sy + 9, 12, 10, p1); px(ctx, sx + 70, sy + 9, 12, 10, p2);
+      }
+
+      function drawTeaTable() {
+        const tx = 138, ty = 132;
+        ctx.fillStyle = 'rgba(40, 20, 8, 0.22)'; ctx.fillRect(tx + 2, ty + 18, 42, 5);
+        px(ctx, tx + 3, ty + 12, 4, 9, '#693a1b'); px(ctx, tx + 39, ty + 12, 4, 9, '#693a1b');
+        px(ctx, tx, ty, 46, 13, '#8f5529'); px(ctx, tx + 2, ty + 2, 42, 9, '#b5743f');
+        px(ctx, tx + 7, ty + 3, 5, 5, '#fff4dc'); px(ctx, tx + 8, ty + 3, 3, 2, '#6b3a1e');
+        px(ctx, tx + 34, ty + 3, 5, 5, '#f5c2c7'); px(ctx, tx + 35, ty + 3, 3, 2, '#6b3a1e');
+        const st = Math.floor(world.tick / 14) % 2;
+        ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillRect(tx + 9, ty - 1 - st, 1, 2); ctx.fillRect(tx + 36, ty - 2 + st, 1, 2);
+
+        // Table Flower Vase reflecting latest gifted sunflower/flower!
+        px(ctx, tx + 21, ty + 2, 4, 6, '#5893a6');
+        px(ctx, tx + 22, ty - 3, 2, 5, '#468c44');
+        const tf = state.tableFlower || 'sunflower';
+        if (tf === 'velvet') {
+          px(ctx, tx + 20, ty - 6, 6, 5, '#a8283e'); px(ctx, tx + 22, ty - 5, 2, 3, '#3b151c');
+        } else if (tf === 'moon') {
+          px(ctx, tx + 20, ty - 6, 6, 5, '#82d4fa'); px(ctx, tx + 22, ty - 5, 2, 3, '#ffe675');
+        } else {
+          px(ctx, tx + 20, ty - 6, 6, 5, '#ffd230'); px(ctx, tx + 22, ty - 5, 2, 3, '#5c3317');
+        }
+      }
+
+      // GARDEN SCENE WITH DISTINCT PIXEL SUNFLOWER SUBSPECIES!
+      function drawGardenScene() {
+        const season = SEASONS[state.seasonIndex], time = TIMES[state.timeIndex];
+        for (let i = 0; i < 6; i++) {
+          let col = i < 3 ? time.skyTop : time.skyBot;
+          if (i === 2) col = time.id === 'sunset' ? '#b86878' : (time.id === 'night' ? '#20284f' : '#96ccf0');
+          if (i === 3) col = time.id === 'sunset' ? '#d97a6e' : (time.id === 'night' ? '#27315c' : '#b5ddf5');
+          px(ctx, 0, i * 11, 320, 12, col);
+        }
+        if (time.id === 'night') {
+          world.stars.forEach(s => { if (Math.sin(world.tick * 0.06 + s.phase) > -0.2) px(ctx, s.x, s.y, 1, 1, '#fff8cf'); });
+          px(ctx, 272, 10, 10, 10, '#fff2b0'); px(ctx, 276, 10, 8, 8, time.skyTop);
+        } else {
+          px(ctx, 272, time.id === 'sunset' ? 32 : 10, 12, 12, time.id === 'sunset' ? '#ffb35c' : '#fff08a');
+          world.clouds.forEach(cl => {
+            cl.x += cl.speed; if (cl.x > 330) cl.x = -cl.w;
+            const cc = time.id === 'sunset' ? '#ffd0b8' : '#ffffff';
+            px(ctx, cl.x, cl.y, cl.w, 5, cc); px(ctx, cl.x + 4, cl.y - 3, cl.w - 8, 4, cc);
+          });
+        }
+        px(ctx, 0, 48, 320, 26, season.hillFar); px(ctx, 18, 42, 76, 10, season.hillFar); px(ctx, 210, 40, 96, 12, season.hillFar);
+        px(ctx, 0, 58, 320, 22, season.hillNear);
+        [14, 34, 248, 274, 296].forEach((tx, idx) => {
+          const ty = 38 + (idx % 2) * 5;
+          px(ctx, tx + 4, ty + 16, 4, 8, '#5a341c'); px(ctx, tx + 4, ty, 4, 4, season.tree);
+          px(ctx, tx + 2, ty + 4, 8, 6, season.tree); px(ctx, tx, ty + 10, 12, 7, season.tree);
+        });
+        px(ctx, 0, 74, 320, 126, season.grass);
+        for (let gx = 6; gx < 316; gx += 18) for (let gy = 84; gy < 194; gy += 22) px(ctx, gx + (gy % 7), gy, 3, 1, season.grassDark);
+
+        // Exterior Cottage
+        const cx = 108, cy = 22;
+        px(ctx, cx + 12, cy - 6, 12, 20, '#85776e');
+        if (state.fireLit && world.tick % 22 === 0) spawnParticles(cx + 18, cy - 8, 'smoke', 1);
+        for (let i = 0; i < 16; i++) px(ctx, cx - 6 + i * 1.5, cy + 16 - i, 116 - i * 3, 2, season.id === 'winter' ? '#e8f3fa' : (i % 3 === 0 ? '#a84739' : '#bf5747'));
+        px(ctx, cx, cy + 18, 104, 36, '#c78c52');
+        for (let wx = cx; wx < cx + 104; wx += 8) px(ctx, wx, cy + 18, 1, 36, '#9e6633');
+        px(ctx, cx + 44, cy + 32, 16, 22, '#69391b'); px(ctx, cx + 46, cy + 34, 12, 18, '#874c24'); px(ctx, cx + 55, cy + 43, 2, 2, '#f0c850');
+        const winGlow = time.lampOn ? '#ffe17d' : '#9ed4f0';
+        px(ctx, cx + 14, cy + 28, 18, 14, '#5c3116'); px(ctx, cx + 16, cy + 30, 14, 10, winGlow);
+        px(ctx, cx + 72, cy + 28, 18, 14, '#5c3116'); px(ctx, cx + 74, cy + 30, 14, 10, winGlow);
+        px(ctx, cx + 42, cy + 54, 20, 12, '#c2b29b'); px(ctx, cx + 45, cy + 68, 14, 8, '#b5a38a');
+
+        // Mailbox & Shipping Bin
+        px(ctx, 84, 62, 3, 16, '#6e3e1c'); px(ctx, 80, 56, 12, 8, '#587ca8'); px(ctx, 90, 52, 2, 6, '#e64958');
+        px(ctx, 226, 62, 22, 16, '#7a4521'); px(ctx, 224, 59, 26, 5, '#9c5c2d'); px(ctx, 234, 66, 6, 3, '#d9a441');
+        for (let fx = 6; fx < 82; fx += 10) { px(ctx, fx, 72, 4, 12, '#e6d2b0'); px(ctx, fx, 76, 10, 2, '#ccb48f'); }
+        for (let fx = 252; fx < 316; fx += 10) { px(ctx, fx, 72, 4, 12, '#e6d2b0'); px(ctx, fx, 76, 10, 2, '#ccb48f'); }
+
+        // Shimmering Pond
+        px(ctx, 262, 142, 48, 36, '#488cb5'); px(ctx, 266, 146, 40, 28, '#5ba9d4');
+        const shimmer = Math.floor(world.tick / 20) % 2;
+        px(ctx, 272 + shimmer * 3, 152, 8, 2, '#9ce0fa'); px(ctx, 284 - shimmer * 2, 164, 10, 2, '#9ce0fa');
+
+        // 12 Farm Plots
+        const g = GARDEN_GRID;
+        px(ctx, g.startX - 8, g.startY - 6, g.cols * g.cellW + 6, g.rows * g.cellH + 8, '#7a4822');
+        px(ctx, g.startX - 5, g.startY - 3, g.cols * g.cellW, g.rows * g.cellH + 2, '#966135');
+
+        state.plots.forEach((plot, idx) => {
+          const col = idx % g.cols, row = Math.floor(idx / g.cols);
+          const x = g.startX + col * g.cellW, y = g.startY + row * g.cellH;
+          const soilBase = plot.watered ? '#5c361c' : '#8c5a32';
+          const soilLine = plot.watered ? '#472814' : '#734725';
+          px(ctx, x, y, g.plotW, g.plotH, soilBase);
+          px(ctx, x + 2, y + 4, g.plotW - 4, 2, soilLine);
+          px(ctx, x + 2, y + 10, g.plotW - 4, 2, soilLine);
+          px(ctx, x + 2, y + 16, g.plotW - 4, 2, soilLine);
+
+          if (!plot.crop) return;
+          const def = CROPS[plot.crop]; if (!def) return;
+          const cxp = x + Math.floor(g.plotW / 2), cyp = y + Math.floor(g.plotH / 2);
+
+          if (plot.stage === 0) {
+            px(ctx, cxp - 5, cyp, 2, 2, '#e8d090'); px(ctx, cxp + 2, cyp + 2, 2, 2, '#e8d090'); px(ctx, cxp - 1, cyp - 3, 2, 2, '#e8d090');
+          } else if (plot.stage === 1) {
+            px(ctx, cxp - 1, cyp - 4, 2, 7, def.leaf); px(ctx, cxp - 4, cyp - 5, 3, 2, '#6bc25d'); px(ctx, cxp + 1, cyp - 5, 3, 2, '#6bc25d');
+          } else if (plot.stage === 2) {
+            // Taller stem & budding flower
+            px(ctx, cxp - 1, cyp - 8, 2, 11, def.leaf);
+            px(ctx, cxp - 5, cyp - 3, 4, 3, def.leaf); px(ctx, cxp + 1, cyp - 4, 4, 3, def.leaf);
+            px(ctx, cxp - 3, cyp - 10, 6, 4, def.petal);
+          } else {
+            // RIPE STAGE 3 — Custom Sunflower Subspecies Art!
+            const sway = Math.round(Math.sin(world.tick * 0.08 + idx) * 1);
+            if (def.isSunflower) {
+              if (def.glow) {
+                ctx.fillStyle = 'rgba(130, 212, 250, 0.28)';
+                ctx.fillRect(cxp - 10 + sway, cyp - 18, 20, 16);
+              }
+              // Tall stem & leaves
+              px(ctx, cxp - 1, cyp - 7, 2, 11, def.leaf);
+              px(ctx, cxp - 6, cyp - 2, 5, 3, def.leaf);
+              px(ctx, cxp + 1, cyp - 3, 5, 3, def.leaf);
+              // Sunflower Head (Outer petals + inner petals + center)
+              const hx = cxp + sway, hy = cyp - 11;
+              px(ctx, hx - 5, hy - 5, 10, 10, def.petal2);
+              px(ctx, hx - 6, hy - 3, 12, 6, def.petal);
+              px(ctx, hx - 3, hy - 6, 6, 12, def.petal);
+              if (def.fluffy) {
+                // Teddy Bear Sunflower double fluffy center!
+                px(ctx, hx - 4, hy - 4, 8, 8, def.petal);
+                px(ctx, hx - 2, hy - 2, 4, 4, def.center);
+              } else {
+                px(ctx, hx - 3, hy - 3, 6, 6, def.center);
+                px(ctx, hx - 1, hy - 2, 2, 2, shadeHex(def.center, 25));
+              }
+            } else {
+              // Classic non-sunflower crops
+              px(ctx, cxp - 7, cyp - 6, 14, 9, def.leaf);
+              px(ctx, cxp - 5, cyp - 10 + sway, 10, 7, def.petal);
+              px(ctx, cxp - 2, cyp - 8 + sway, 4, 3, def.center);
+            }
+            if (Math.floor(world.tick / 14 + idx) % 2 === 0) px(ctx, cxp + 7, cyp - 14, 2, 2, '#fff07c');
+          }
+        });
+
+        world.weather.forEach(p => {
+          if (season.id === 'summer' && time.id !== 'night') return;
+          p.x += p.vx + Math.sin(world.tick * 0.04 + p.phase) * 0.1;
+          p.y += (season.id === 'summer' && time.id === 'night') ? Math.sin(world.tick * 0.05 + p.phase) * 0.12 : p.vy;
+          if (p.y > 198) { p.y = 4; p.x = Math.random() * 320; }
+          if (p.x < 0) p.x = 318;
+          px(ctx, p.x, p.y, 2, 2, (season.id === 'summer' && time.id === 'night') ? '#ffe875' : season.blossom);
+        });
+      }
+
+      // 8 DISTINCT PIXEL PETS RENDERER!
+      function drawPet() {
+        const p = world.pet;
+        const x = Math.round(p.x), y = Math.round(p.y), dir = p.facing;
+        const type = state.petType || 'ginger';
+        const hop = type === 'bunny' && p.walkPhase > 0 ? Math.round(Math.abs(Math.sin(p.walkPhase)) * -3) : (Math.sin(world.tick * 0.08) > 0 ? 0 : 1);
+        const step = p.walkPhase > 0 ? Math.round(Math.sin(p.walkPhase) * 1.5) : 0;
+
+        ctx.fillStyle = 'rgba(35, 18, 6, 0.25)'; ctx.fillRect(x - 7, y + 3, 14, 3);
+
+        if (type === 'duck') {
+          // Cute golden duckling!
+          px(ctx, x - 5, y - 4 + hop, 10, 6, '#ffd845');
+          px(ctx, x - 2, y - 2 + hop, 5, 3, '#f0b824');
+          const hx = x + dir * 4;
+          px(ctx, hx - 3, y - 9 + hop, 6, 6, '#ffe05c');
+          px(ctx, hx + dir * 3, y - 6 + hop, 3, 2, '#f07e26'); // orange bill
+          px(ctx, hx + dir, y - 7 + hop, 1, 1, '#1f1612');
+          px(ctx, x - 3, y + 2 + step, 2, 2, '#f07e26'); px(ctx, x + 2, y + 2 - step, 2, 2, '#f07e26');
+          return;
+        }
+        if (type === 'turtle') {
+          // Cute emerald turtle!
+          px(ctx, x - 6, y - 4, 12, 6, '#3e8049');
+          px(ctx, x - 4, y - 6, 8, 3, '#4ea35a');
+          px(ctx, x - 2, y - 4, 4, 3, '#2d6136');
+          const hx = x + dir * 7;
+          px(ctx, hx - 2, y - 3, 5, 4, '#7ac46a');
+          px(ctx, hx + dir, y - 2, 1, 1, '#1f1612');
+          px(ctx, x - 5, y + 2 + step, 2, 2, '#6ab35b'); px(ctx, x + 3, y + 2 - step, 2, 2, '#6ab35b');
+          return;
+        }
+
+        let bodyCol = '#e08b3e', accentCol = '#b56322', bellyCol = '#fce4c0', earH = 2, tailTip = null;
+        if (type === 'black')    { bodyCol = '#2d2b35'; accentCol = '#191820'; bellyCol = '#f2f0ec'; }
+        if (type === 'corgi')    { bodyCol = '#d98f46'; accentCol = '#a66224'; bellyCol = '#fff8ee'; earH = 3; }
+        if (type === 'bunny')    { bodyCol = '#f5ebd8'; accentCol = '#e0cfb4'; bellyCol = '#ffffff'; earH = 5; }
+        if (type === 'fox')      { bodyCol = '#d96629'; accentCol = '#9e3e14'; bellyCol = '#fff4e0'; earH = 3; tailTip = '#ffffff'; }
+        if (type === 'redpanda') { bodyCol = '#bf4f26'; accentCol = '#3b241d'; bellyCol = '#fff0d9'; earH = 2; tailTip = '#5e3121'; }
+
+        const wag = Math.sin(world.tick * 0.16) > 0 ? -1 : 1;
+        if (type === 'bunny') {
+          px(ctx, x - dir * 7, y - 2 + hop, 3, 3, '#ffffff'); // cotton tail
+        } else {
+          px(ctx, x - dir * 8, y - 4 + wag, 4, 4, accentCol);
+          if (tailTip) px(ctx, x - dir * 9, y - 5 + wag, 2, 2, tailTip);
+        }
+
+        px(ctx, x - 6, y - 4 + hop, 12, 7, bodyCol);
+        px(ctx, x - 3, y - 1 + hop, 6, 4, bellyCol);
+        const hx = x + dir * 4;
+        px(ctx, hx - 4, y - 9 + hop, 8, 7, bodyCol);
+        if (type === 'redpanda') { px(ctx, hx - 4, y - 5 + hop, 3, 2, '#fff5e4'); px(ctx, hx + 1, y - 5 + hop, 3, 2, '#fff5e4'); }
+        // Ears
+        px(ctx, hx - 4, y - 9 - earH + hop, 2, earH, accentCol);
+        px(ctx, hx + 2, y - 9 - earH + hop, 2, earH, accentCol);
+        if (type === 'bunny') { px(ctx, hx - 3, y - 8 - earH + hop, 1, 3, '#f2a2b0'); px(ctx, hx + 2, y - 8 - earH + hop, 1, 3, '#f2a2b0'); }
+        // Eyes & Nose
+        px(ctx, hx - 2, y - 6 + hop, 1, 2, '#1f1612'); px(ctx, hx + 1, y - 6 + hop, 1, 2, '#1f1612');
+        px(ctx, hx, y - 4 + hop, 1, 1, '#ff9aa8');
+        // Legs
+        const legCol = type === 'redpanda' ? '#36211a' : bellyCol;
+        px(ctx, x - 5, y + 2 + step, 2, 3, legCol); px(ctx, x + 3, y + 2 - step, 2, 3, legCol);
+      }
+
+      // 10 HAIRSTYLES + 9 ACCESSORIES + 4 OUTFITS AVATAR RENDERER!
+      function drawAvatar(targetCtx, partner, cx, cy, opts = {}) {
+        const x = Math.round(cx), y = Math.round(cy);
+        const walk = opts.walkPhase || 0, sitting = !!opts.sitting, sleeping = !!opts.sleeping, dancing = !!opts.dancing, happy = !!opts.happy, blink = !!opts.blink;
+        const scale = opts.scale || 1, isPortrait = !!opts.portrait;
+
+        targetCtx.save();
+        targetCtx.translate(x, y);
+        if (scale !== 1) targetCtx.scale(scale, scale);
+
+        const skin = partner.skin, skinDark = shadeHex(skin, -22);
+        const hair = partner.hair, hairLight = shadeHex(hair, 24), hairDark = shadeHex(hair, -22);
+        const shirt = partner.shirt, shirtDark = shadeHex(shirt, -26), shirtLight = shadeHex(shirt, 22);
+        const pants = partner.pants || '#435370', pantsDark = shadeHex(pants, -18);
+        const outfit = partner.outfitStyle || 'sweater';
+        const bounce = dancing ? Math.round(Math.abs(Math.sin(world.tick * 0.22)) * -2) : (walk > 0 ? Math.round(Math.abs(Math.sin(walk)) * -1) : 0);
+
+        if (!isPortrait) {
+          targetCtx.fillStyle = 'rgba(38, 18, 8, 0.28)'; targetCtx.fillRect(-7, 2, 14, 4);
+          const legL = sitting ? -2 : (walk > 0 ? Math.round(Math.sin(walk) * 2) : 0), legR = sitting ? -2 : -legL;
+          px(targetCtx, -4, -6 + legL, 3, sitting ? 5 : 7, pants);
+          px(targetCtx, 1, -6 + legR, 3, sitting ? 5 : 7, pantsDark);
+          px(targetCtx, -5, -1 + legL, 4, 3, '#52301b'); px(targetCtx, 1, -1 + legR, 4, 3, '#52301b');
+        }
+
+        // Torso & Outfit Style
+        const bodyY = -15 + bounce;
+        px(targetCtx, -6, bodyY, 12, 10, shirt);
+        px(targetCtx, -5, bodyY + 1, 10, 2, shirtLight);
+        px(targetCtx, -6, bodyY + 8, 12, 2, shirtDark);
+        if (outfit === 'overalls') {
+          px(targetCtx, -5, bodyY + 4, 10, 6, pants);
+          px(targetCtx, -4, bodyY, 2, 5, pants); px(targetCtx, 2, bodyY, 2, 5, pants);
+          px(targetCtx, -4, bodyY + 4, 1, 1, '#f2d36b'); px(targetCtx, 3, bodyY + 4, 1, 1, '#f2d36b');
+        } else if (outfit === 'cardigan') {
+          px(targetCtx, -2, bodyY, 4, 10, '#f7ebd4');
+          px(targetCtx, -1, bodyY + 3, 2, 1, '#b59267'); px(targetCtx, -1, bodyY + 6, 2, 1, '#b59267');
+        } else if (outfit === 'hoodie') {
+          px(targetCtx, -5, bodyY, 10, 2, shirtDark);
+          px(targetCtx, -3, bodyY + 5, 6, 3, shirtDark);
+          px(targetCtx, -2, bodyY + 2, 1, 3, '#f7ebd4'); px(targetCtx, 1, bodyY + 2, 1, 3, '#f7ebd4');
+        } else {
+          px(targetCtx, -2, bodyY, 4, 2, '#f7ebd4');
+        }
+
+        const armSwing = dancing ? -4 : (walk > 0 ? Math.round(Math.sin(walk) * 2) : 0);
+        px(targetCtx, -8, bodyY + 1 + armSwing, 2, 7, shirtDark); px(targetCtx, 6, bodyY + 1 - armSwing, 2, 7, shirtDark);
+        px(targetCtx, -8, bodyY + 7 + armSwing, 2, 2, skin); px(targetCtx, 6, bodyY + 7 - armSwing, 2, 2, skin);
+
+        if (partner.accessory === 'scarf') { px(targetCtx, -6, bodyY - 1, 12, 3, '#d9534f'); px(targetCtx, 2, bodyY + 2, 3, 5, '#c23f3c'); }
+
+        // Head & Back Hair
+        const headY = -27 + bounce;
+        const hs = partner.hairStyle || 'short';
+        if (hs === 'long') { px(targetCtx, -8, headY + 3, 16, 13, hairDark); px(targetCtx, -7, headY + 4, 14, 11, hair); }
+        else if (hs === 'bob') { px(targetCtx, -8, headY + 3, 16, 9, hairDark); }
+        else if (hs === 'curly') { px(targetCtx, -9, headY + 1, 18, 10, hairDark); }
+        else if (hs === 'wolfcut') { px(targetCtx, -8, headY + 2, 16, 11, hairDark); px(targetCtx, -9, headY + 7, 2, 5, hair); px(targetCtx, 7, headY + 7, 2, 5, hair); }
+        else if (hs === 'twintails') { px(targetCtx, -10, headY + 4, 3, 10, hairDark); px(targetCtx, 7, headY + 4, 3, 10, hairDark); px(targetCtx, -9, headY + 5, 2, 8, hair); px(targetCtx, 7, headY + 5, 2, 8, hair); }
+        else if (hs === 'ponytail') { px(targetCtx, 5, headY - 1, 4, 10, hairDark); px(targetCtx, 6, headY, 3, 8, hair); }
+        else if (hs === 'braids') {
+          px(targetCtx, -8, headY + 4, 3, 13, hairDark); px(targetCtx, 5, headY + 4, 3, 13, hairDark);
+          px(targetCtx, -8, headY + 7, 2, 2, hairLight); px(targetCtx, 6, headY + 7, 2, 2, hairLight);
+          px(targetCtx, -8, headY + 12, 2, 2, '#f06c85'); px(targetCtx, 6, headY + 12, 2, 2, '#f06c85');
+        }
+
+        // Face
+        px(targetCtx, -6, headY + 2, 12, 10, skin); px(targetCtx, -5, headY + 11, 10, 1, skinDark);
+        px(targetCtx, -7, headY + 6, 1, 3, skinDark); px(targetCtx, 6, headY + 6, 1, 3, skinDark);
+        px(targetCtx, -5, headY + 8, 2, 1, '#f29494'); px(targetCtx, 3, headY + 8, 2, 1, '#f29494');
+
+        if (sleeping || blink) { px(targetCtx, -4, headY + 7, 3, 1, '#2b1b12'); px(targetCtx, 1, headY + 7, 3, 1, '#2b1b12'); }
+        else if (happy) {
+          px(targetCtx, -4, headY + 6, 3, 1, '#2b1b12'); px(targetCtx, -4, headY + 7, 1, 1, '#2b1b12'); px(targetCtx, -2, headY + 7, 1, 1, '#2b1b12');
+          px(targetCtx, 1, headY + 6, 3, 1, '#2b1b12'); px(targetCtx, 1, headY + 7, 1, 1, '#2b1b12'); px(targetCtx, 3, headY + 7, 1, 1, '#2b1b12');
+        } else {
+          px(targetCtx, -4, headY + 6, 2, 2, '#241712'); px(targetCtx, 2, headY + 6, 2, 2, '#241712');
+          px(targetCtx, -4, headY + 6, 1, 1, '#ffffff'); px(targetCtx, 2, headY + 6, 1, 1, '#ffffff');
+        }
+
+        if (happy) { px(targetCtx, -2, headY + 9, 4, 1, '#8c3b2b'); px(targetCtx, -1, headY + 10, 2, 1, '#c95c5c'); }
+        else if (!sleeping) { px(targetCtx, -1, headY + 9, 2, 1, '#8c4e38'); }
+
+        // Front Hair (10 hairstyles)
+        px(targetCtx, -7, headY - 1, 14, 5, hair);
+        px(targetCtx, -5, headY, 5, 2, hairLight);
+        if (hs === 'short') { px(targetCtx, -7, headY + 3, 2, 3, hairDark); px(targetCtx, 5, headY + 3, 2, 3, hairDark); }
+        else if (hs === 'long' || hs === 'braids') { px(targetCtx, -7, headY + 4, 2, 7, hair); px(targetCtx, 5, headY + 4, 2, 7, hair); }
+        else if (hs === 'bob') { px(targetCtx, -7, headY + 3, 2, 6, hair); px(targetCtx, 5, headY + 3, 2, 6, hair); }
+        else if (hs === 'bun') { px(targetCtx, -3, headY - 5, 6, 4, hairDark); px(targetCtx, -2, headY - 4, 4, 2, hairLight); }
+        else if (hs === 'curly') { px(targetCtx, -8, headY - 2, 16, 6, hair); px(targetCtx, -6, headY - 3, 12, 2, hair); px(targetCtx, -8, headY + 3, 2, 5, hair); px(targetCtx, 6, headY + 3, 2, 5, hair); }
+        else if (hs === 'wolfcut') { px(targetCtx, -7, headY + 3, 3, 5, hair); px(targetCtx, 4, headY + 3, 3, 5, hair); px(targetCtx, -2, headY + 3, 4, 2, hairDark); }
+        else if (hs === 'sidepart') { px(targetCtx, -6, headY + 3, 7, 2, hair); px(targetCtx, -7, headY + 4, 3, 2, hairDark); }
+        else if (hs === 'twintails') { px(targetCtx, -8, headY + 3, 2, 2, '#f06c85'); px(targetCtx, 6, headY + 3, 2, 2, '#f06c85'); }
+
+        // 9 Head Accessories!
+        const acc = partner.accessory || 'none';
+        if (acc === 'glasses') {
+          px(targetCtx, -5, headY + 5, 4, 1, '#38251a'); px(targetCtx, -5, headY + 8, 4, 1, '#38251a'); px(targetCtx, -5, headY + 6, 1, 2, '#38251a'); px(targetCtx, -2, headY + 6, 1, 2, '#38251a');
+          px(targetCtx, 1, headY + 5, 4, 1, '#38251a'); px(targetCtx, 1, headY + 8, 4, 1, '#38251a'); px(targetCtx, 1, headY + 6, 1, 2, '#38251a'); px(targetCtx, 4, headY + 6, 1, 2, '#38251a');
+          px(targetCtx, -1, headY + 6, 2, 1, '#38251a');
+        } else if (acc === 'beanie') {
+          px(targetCtx, -7, headY - 4, 14, 5, '#c95149'); px(targetCtx, -5, headY - 5, 10, 2, '#e06c64'); px(targetCtx, -7, headY, 14, 2, '#f0d8a8');
+        } else if (acc === 'flower') {
+          px(targetCtx, 3, headY - 1, 4, 4, '#ff7ca3'); px(targetCtx, 4, headY, 2, 2, '#ffe066');
+        } else if (acc === 'sunflower_crown') {
+          px(targetCtx, -7, headY - 1, 14, 2, '#4a9144');
+          [-6, -1, 4].forEach(ox => { px(targetCtx, ox, headY - 3, 4, 4, '#ffd230'); px(targetCtx, ox + 1, headY - 2, 2, 2, '#5c3317'); });
+        } else if (acc === 'beret') {
+          px(targetCtx, -7, headY - 3, 15, 4, '#8f3443'); px(targetCtx, -5, headY - 5, 11, 2, '#a84253'); px(targetCtx, 0, headY - 6, 2, 1, '#66202c');
+        } else if (acc === 'bow') {
+          px(targetCtx, -4, headY - 3, 3, 3, '#e85872'); px(targetCtx, 1, headY - 3, 3, 3, '#e85872'); px(targetCtx, -1, headY - 2, 2, 2, '#ff94a8');
+        } else if (acc === 'headphones') {
+          px(targetCtx, -7, headY - 2, 14, 2, '#38465e');
+          px(targetCtx, -8, headY + 4, 2, 5, '#e85868'); px(targetCtx, 6, headY + 4, 2, 5, '#e85868');
+        }
+
+        targetCtx.restore();
+      }
+
+      function drawPlumbob(x, y, color, isActive) {
+        const bob = Math.round(Math.sin(world.tick * 0.1) * 2), py = Math.round(y + bob), px0 = Math.round(x);
+        const light = shadeHex(color, 45), dark = shadeHex(color, -35);
+        if (isActive) {
+          px(ctx, px0, py - 5, 1, 1, light); px(ctx, px0 - 1, py - 4, 3, 2, light);
+          px(ctx, px0 - 2, py - 2, 5, 3, color); px(ctx, px0, py - 2, 2, 3, light);
+          px(ctx, px0 - 1, py + 1, 3, 2, dark); px(ctx, px0, py + 3, 1, 1, dark);
+        } else { px(ctx, px0 - 1, py - 1, 3, 3, color); px(ctx, px0, py - 1, 1, 1, light); }
+      }
+
+      function drawEmoteBubble(x, y, emoteType) {
+        const bx = Math.round(x - 7), by = Math.round(y - 16);
+        px(ctx, bx, by, 14, 12, '#542c13'); px(ctx, bx + 1, by + 1, 12, 10, '#fff9eb'); px(ctx, bx + 6, by + 12, 2, 2, '#542c13');
+        if (emoteType === 'heart') {
+          px(ctx, bx + 4, by + 3, 2, 2, '#e84a5f'); px(ctx, bx + 8, by + 3, 2, 2, '#e84a5f'); px(ctx, bx + 3, by + 4, 8, 3, '#e84a5f');
+          px(ctx, bx + 4, by + 7, 6, 1, '#e84a5f'); px(ctx, bx + 5, by + 8, 4, 1, '#c93248'); px(ctx, bx + 6, by + 9, 2, 1, '#c93248');
+        } else if (emoteType === 'gift') {
+          px(ctx, bx + 3, by + 4, 8, 6, '#e85868'); px(ctx, bx + 6, by + 4, 2, 6, '#ffd84d'); px(ctx, bx + 3, by + 6, 8, 2, '#ffd84d');
+        } else if (emoteType === 'water') {
+          px(ctx, bx + 6, by + 3, 2, 2, '#4ba8e0'); px(ctx, bx + 5, by + 5, 4, 3, '#4ba8e0');
+        } else if (emoteType === 'music') {
+          px(ctx, bx + 5, by + 3, 5, 1, '#4c79b5'); px(ctx, bx + 5, by + 4, 1, 5, '#4c79b5'); px(ctx, bx + 9, by + 4, 1, 4, '#4c79b5');
+        } else if (emoteType === 'flower') {
+          px(ctx, bx + 6, by + 6, 2, 4, '#4b9146'); px(ctx, bx + 4, by + 3, 6, 4, '#ffd230'); px(ctx, bx + 6, by + 4, 2, 2, '#5c3317');
+        } else if (emoteType === 'coffee') {
+          px(ctx, bx + 4, by + 5, 5, 4, '#8f5228'); px(ctx, bx + 9, by + 6, 2, 2, '#8f5228');
+        } else if (emoteType === 'zzz') {
+          px(ctx, bx + 4, by + 3, 4, 1, '#6d52a8'); px(ctx, bx + 5, by + 5, 2, 1, '#6d52a8'); px(ctx, bx + 4, by + 6, 4, 1, '#6d52a8');
+        } else if (emoteType === 'note') {
+          px(ctx, bx + 3, by + 4, 8, 5, '#f2d399'); px(ctx, bx + 6, by + 6, 2, 2, '#e84a5f');
+        } else {
+          px(ctx, bx + 6, by + 2, 2, 8, '#f0b830'); px(ctx, bx + 3, by + 5, 8, 2, '#f0b830');
+        }
+      }
+
+      function drawParticles() {
+        for (let i = world.particles.length - 1; i >= 0; i--) {
+          const p = world.particles[i];
+          p.x += p.vx; p.y += p.vy; p.life -= 1;
+          if (p.life <= 0) { world.particles.splice(i, 1); continue; }
+          ctx.globalAlpha = clamp(p.life / 25, 0, 1);
+          if (p.type === 'heart') {
+            px(ctx, p.x, p.y, 2, 2, '#ff5c77'); px(ctx, p.x + 3, p.y, 2, 2, '#ff5c77');
+            px(ctx, p.x + 1, p.y + 1, 3, 2, '#ff5c77'); px(ctx, p.x + 2, p.y + 3, 1, 1, '#d93654');
+          } else if (p.type === 'water') { px(ctx, p.x, p.y, 2, 2, '#69c6fa'); }
+          else if (p.type === 'coin') { px(ctx, p.x, p.y, 3, 3, '#ffd84d'); }
+          else if (p.type === 'music') { px(ctx, p.x, p.y, 2, 3, '#6da8f0'); }
+          else if (p.type === 'zzz') { px(ctx, p.x, p.y, 3, 1, '#b69df0'); px(ctx, p.x, p.y + 2, 3, 1, '#b69df0'); }
+          else if (p.type === 'smoke') { px(ctx, p.x, p.y, 4, 3, 'rgba(240,235,228,0.6)'); }
+          else if (p.type === 'ember') { px(ctx, p.x, p.y, 2, 2, '#ffbe47'); }
+          else { px(ctx, p.x, p.y, 2, 2, '#ffe375'); }
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function renderPortrait(canvasId, partner) {
+        const c = document.getElementById(canvasId); if (!c) return;
+        const pctx = c.getContext('2d'); pctx.imageSmoothingEnabled = false;
+        pctx.fillStyle = '#f2deb6'; pctx.fillRect(0, 0, 32, 32);
+        drawAvatar(pctx, partner, 16, 42, { portrait: true, scale: 1.25, happy: getPartnerMood(partner).avg >= 78 });
+      }
+
+      // ============================================================
+      // 6. SIMULATION LOOP
+      // ============================================================
+      function growWateredCrops(stepJump = false) {
+        let changed = false;
+        state.plots.forEach(plot => {
+          if (!plot.crop || plot.stage >= 3 || !plot.watered) return;
+          const def = CROPS[plot.crop]; if (!def) return;
+          if (stepJump) { plot.stage = Math.min(3, plot.stage + 1); plot.watered = false; plot.progress = 0; changed = true; }
+          else {
+            plot.progress = (plot.progress || 0) + 1;
+            if (plot.progress >= def.stepsNeeded) {
+              plot.stage = Math.min(3, plot.stage + 1); plot.progress = 0;
+              if (plot.stage >= 3) plot.watered = false;
+              changed = true;
+            }
+          }
+        });
+        if (changed) { saveState(); renderGardenHotbar(); }
+      }
+
+      function updateWorld() {
+        world.tick++;
+        if (world.tick % 270 === 0) growWateredCrops(false);
+        if (world.tick % 540 === 0) {
+          state.partners.forEach(p => {
+            p.needs.energy = clamp(p.needs.energy - 1, 5, 100);
+            p.needs.fun = clamp(p.needs.fun - 1, 5, 100);
+            p.needs.affection = clamp(p.needs.affection - 1, 10, 100);
+            p.moodlets = (p.moodlets || []).filter(m => !m.expiresAt || m.expiresAt > Date.now());
+          });
+          saveState(false); renderUI();
+        }
+        world.chars.forEach(ch => {
+          const dx = ch.tx - ch.x, dy = ch.ty - ch.y, dist = Math.hypot(dx, dy);
+          if (dist > 1.2) {
+            ch.x += (dx / dist) * 1.1; ch.y += (dy / dist) * 1.1; ch.facing = dx >= 0 ? 1 : -1;
+            ch.walkPhase += 0.24; ch.sitting = false; ch.sleeping = false;
+          } else { ch.x = ch.tx; ch.y = ch.ty; ch.walkPhase = 0; }
+          if (ch.emoteTimer > 0) ch.emoteTimer--;
+          if (ch.hugTimer > 0) ch.hugTimer--;
+          if (ch.dancing && world.actionTimer <= 0) ch.dancing = false;
+          ch.blinkTimer--; if (ch.blinkTimer < -7) ch.blinkTimer = 110 + Math.floor(Math.random() * 140);
+        });
+        if (world.actionTimer > 0) {
+          world.actionTimer--;
+          if (world.actionTimer % 28 === 0) {
+            const c0 = world.chars[0], c1 = world.chars[1];
+            if (c0.dancing) spawnParticles((c0.x + c1.x) / 2, c0.y - 26, 'music', 2);
+            else if (c0.sleeping) { spawnParticles(c0.x, c0.y - 28, 'zzz', 1); spawnParticles(c1.x, c1.y - 28, 'zzz', 1); }
+          }
+        }
+        const pet = world.pet, pdx = pet.tx - pet.x, pdy = pet.ty - pet.y, pdist = Math.hypot(pdx, pdy);
+        if (pdist > 1) {
+          const sp = state.petType === 'turtle' ? 0.25 : 0.48;
+          pet.x += (pdx / pdist) * sp; pet.y += (pdy / pdist) * sp; pet.facing = pdx >= 0 ? 1 : -1; pet.walkPhase += 0.2;
+        } else {
+          pet.walkPhase = 0; pet.restTimer--;
+          if (pet.restTimer <= 0) {
+            pet.tx = state.scene === 'garden' ? (24 + Math.random() * 220) : (64 + Math.random() * 165);
+            pet.ty = state.scene === 'garden' ? (86 + Math.random() * 88) : (116 + Math.random() * 58);
+            pet.restTimer = 240 + Math.random() * 240;
+          }
+        }
+        world.aiTimer--;
+        if (world.aiTimer <= 0 && world.actionTimer <= 0) {
+          const otherIdx = 1 - state.activePartner, otherCh = world.chars[otherIdx], roll = Math.random();
+          if (roll < 0.35) {
+            const actCh = world.chars[state.activePartner];
+            otherCh.tx = clamp(actCh.x + (actCh.x > 160 ? -24 : 24), 38, 276);
+            otherCh.ty = clamp(actCh.y + (Math.random() - 0.5) * 14, 96, 182);
+            otherCh.emote = 'heart'; otherCh.emoteTimer = 110;
+            spawnParticles(otherCh.x, otherCh.y - 24, 'heart', 2);
+          } else if (state.scene === 'cottage' && roll < 0.65) {
+            otherCh.tx = otherIdx === 0 ? 142 : 178; otherCh.ty = 104;
+            setTimeout(() => { if (world.actionTimer <= 0 && state.scene === 'cottage') otherCh.sitting = true; }, 1400);
+          } else {
+            otherCh.tx = 42 + Math.random() * 220;
+            otherCh.ty = state.scene === 'garden' ? (88 + Math.random() * 88) : (116 + Math.random() * 64);
+          }
+          world.aiTimer = 300 + Math.floor(Math.random() * 220);
+        }
+      }
+
+      function drawScene() {
+        ctx.clearRect(0, 0, 320, 200);
+        const drawables = [];
+        if (state.scene === 'garden') drawGardenScene();
+        else { drawCottageBackground(); drawables.push({ y: 144, draw: () => drawTeaTable() }); }
+
+        drawables.push({ y: world.pet.y, draw: () => drawPet() });
+        world.chars.forEach((ch, idx) => {
+          drawables.push({
+            y: ch.y,
+            draw: () => {
+              const partner = state.partners[idx], mood = getPartnerMood(partner);
+              drawAvatar(ctx, partner, ch.x, ch.y, {
+                walkPhase: ch.walkPhase, sitting: state.scene === 'cottage' && ch.sitting, sleeping: state.scene === 'cottage' && ch.sleeping,
+                dancing: ch.dancing, happy: ch.hugTimer > 0 || mood.avg >= 85, blink: ch.blinkTimer < 0
+              });
+              drawPlumbob(ch.x, ch.y - 36, mood.plumbob, idx === state.activePartner);
+              if (ch.emote && ch.emoteTimer > 0) drawEmoteBubble(ch.x + (idx === 0 ? -10 : 10), ch.y - 22, ch.emote);
+            }
+          });
+        });
+        drawables.sort((a, b) => a.y - b.y);
+        drawables.forEach(d => d.draw());
+        drawParticles();
+        ctx.fillStyle = TIMES[state.timeIndex].tint;
+        ctx.fillRect(0, 0, 320, 200);
+      }
+
+      function loop() { updateWorld(); drawScene(); requestAnimationFrame(loop); }
+
+      // ============================================================
+      // 7. GAMEPLAY LOGIC (GARDEN, MISSIONS, GIFTS, SHOP, ACTIONS)
+      // ============================================================
+      function setDialogue(speakerIdx, text, tagOverride = null) {
+        const p = state.partners[speakerIdx];
+        document.getElementById('dialogue-speaker').textContent = p.name;
+        document.getElementById('dialogue-tag').textContent = tagOverride || getPartnerMood(p).label;
+        document.getElementById('dialogue-text').textContent = text;
+        renderPortrait('dialogue-portrait', p);
+      }
+      function addMoodlet(partner, moodlet) {
+        if (!moodlet) return;
+        partner.moodlets = (partner.moodlets || []).filter(m => m.label !== moodlet.label);
+        partner.moodlets.unshift({ ...moodlet, expiresAt: Date.now() + 180000 });
+        if (partner.moodlets.length > 3) partner.moodlets.pop();
+      }
+      function applyEffects(partner, eff) {
+        if (!eff) return;
+        for (const [k, v] of Object.entries(eff)) if (partner.needs[k] !== undefined) partner.needs[k] = clamp(partner.needs[k] + v, 0, 100);
+      }
+
+      function claimMission(m) {
+        if (state.claimedMissions.includes(m.id)) return;
+        const cur = state.missionProgress[m.metric] || 0;
+        if (cur < m.target) return;
+        state.claimedMissions.push(m.id);
+        state.gold += m.rewardGold;
+        state.bondXP = clamp(state.bondXP + m.rewardXP, 0, 1000);
+        state.missionsCompletedTotal = (state.missionsCompletedTotal || 0) + 1;
+        AudioEngine.quest();
+        spawnParticles(160, 110, 'coin', 10);
+        spawnParticles(160, 105, 'heart', 6);
+        setDialogue(state.activePartner, `¡Misión "${m.title}" completada! Recibieron +${m.rewardGold}g y +${m.rewardXP} XP de vínculo 🎉`, '🎯 ¡Recompensa!');
+        saveState();
+        renderUI();
+      }
+
+      function sendGift(gift) {
+        if (state.gold < gift.price) {
+          AudioEngine.click();
+          setDialogue(state.activePartner, `Te faltan ${gift.price - state.gold}g para regalar ${gift.name}. ¡Completa misiones o cosecha girasoles!`, '★ Oro insuficiente');
+          return;
+        }
+        state.gold -= gift.price;
+        state.bondXP = clamp(state.bondXP + gift.bond, 0, 1000);
+        state.giftHistory[gift.id] = (state.giftHistory[gift.id] || 0) + 1;
+        if (gift.tableFlower) state.tableFlower = gift.tableFlower;
+
+        const selfIdx = state.activePartner, otherIdx = 1 - selfIdx;
+        applyEffects(state.partners[selfIdx], { affection: 12, fun: 8 });
+        applyEffects(state.partners[otherIdx], gift.effects);
+        addMoodlet(state.partners[otherIdx], gift.moodlet);
+        addMoodlet(state.partners[selfIdx], { icon: '🎁', label: 'Detallista', tone: 'rose' });
+        trackMission('giftsSent', 1);
+
+        const c0 = world.chars[selfIdx], c1 = world.chars[otherIdx];
+        c0.tx = 150; c0.ty = 152; c1.tx = 168; c1.ty = 152;
+        c0.hugTimer = 140; c1.hugTimer = 140;
+        c0.emote = 'gift'; c0.emoteTimer = 135;
+        c1.emote = 'heart'; c1.emoteTimer = 150;
+        world.actionTimer = 150;
+        AudioEngine.heart();
+        spawnParticles(160, 130, 'heart', 10);
+        spawnParticles(160, 126, 'sparkle', 6);
+        setDialogue(otherIdx, gift.line, `${gift.icon} ${gift.name}`);
+        saveState();
+        renderUI();
+      }
+
+      function interactPlot(idx, pxCenter, pyCenter) {
+        const plot = state.plots[idx];
+        const actCh = world.chars[state.activePartner];
+        actCh.tx = clamp(pxCenter, 32, 288); actCh.ty = clamp(pyCenter + 12, 92, 188);
+
+        if (plot.crop && plot.stage >= 3) {
+          const def = CROPS[plot.crop];
+          state.gold += def.sellPrice;
+          state.bondXP = clamp(state.bondXP + def.bondXP, 0, 1000);
+          state.harvestCount = (state.harvestCount || 0) + 1;
+          trackMission('harvestMission', 1);
+          if (def.isSunflower) trackMission('sunflowersHarvested', 1);
+          plot.crop = null; plot.stage = 0; plot.watered = false; plot.progress = 0;
+          applyEffects(state.partners[state.activePartner], { fun: 8, calm: 6 });
+          addMoodlet(state.partners[state.activePartner], { icon: def.icon, label: 'Cosecha feliz', tone: 'green' });
+          AudioEngine.coin();
+          spawnParticles(pxCenter, pyCenter - 6, 'coin', 7); spawnParticles(pxCenter, pyCenter - 10, 'heart', 3);
+          setDialogue(state.activePartner, `¡Cosechamos ${def.icon} ${def.name} (${def.sub})! +${def.sellPrice}g y +${def.bondXP} XP ✨`, '🧺 ¡Cosecha!');
+          saveState(); renderUI(); return;
+        }
+        if (plot.crop && !plot.watered) {
+          plot.watered = true; trackMission('waterCount', 1);
+          actCh.emote = 'water'; actCh.emoteTimer = 85;
+          applyEffects(state.partners[state.activePartner], { calm: 5, energy: -2 });
+          AudioEngine.water(); spawnParticles(pxCenter, pyCenter - 2, 'water', 7);
+          setDialogue(state.activePartner, `¡Parcela regada! ${CROPS[plot.crop].icon} ${CROPS[plot.crop].name} crecerá pronto.`, '💧 Regando');
+          saveState(); renderUI(); return;
+        }
+        if (plot.crop && plot.watered) {
+          AudioEngine.click();
+          const def = CROPS[plot.crop];
+          setDialogue(state.activePartner, `${def.icon} ${def.name} (${def.sub}) está creciendo (etapa ${plot.stage + 1}/4).`, '🌱 Creciendo');
+          return;
+        }
+        const seedKey = state.selectedSeed, def = CROPS[seedKey];
+        if (!def) return;
+        if ((state.seeds[seedKey] || 0) <= 0) {
+          if (state.gold >= def.seedCost) { state.gold -= def.seedCost; state.seeds[seedKey] = 1; }
+          else { AudioEngine.click(); setDialogue(state.activePartner, `Sin semillas de ${def.name} (${def.seedCost}g). ¡Completa misiones o cosecha otras!`, '🌱 Sin semillas'); return; }
+        }
+        state.seeds[seedKey] -= 1;
+        plot.crop = seedKey; plot.stage = 0; plot.watered = true; plot.progress = 0;
+        if (def.isSunflower) trackMission('sunflowersPlanted', 1);
+        trackMission('waterCount', 1);
+        applyEffects(state.partners[state.activePartner], { calm: 6, fun: 4, energy: -2 });
+        AudioEngine.plant(); spawnParticles(pxCenter, pyCenter - 4, 'sparkle', 5);
+        setDialogue(state.activePartner, `¡Plantamos ${def.icon} ${def.name} (${def.sub}) y lo regamos!`, '🌻 Sembrado');
+        saveState(); renderUI();
+      }
+
+      function waterAllPlots() {
+        let count = 0;
+        state.plots.forEach((p, idx) => {
+          if (p.crop && !p.watered && p.stage < 3) {
+            p.watered = true; count++;
+            const col = idx % GARDEN_GRID.cols, row = Math.floor(idx / GARDEN_GRID.cols);
+            spawnParticles(GARDEN_GRID.startX + col * GARDEN_GRID.cellW + 18, GARDEN_GRID.startY + row * GARDEN_GRID.cellH + 8, 'water', 4);
+          }
+        });
+        if (count > 0) {
+          trackMission('waterCount', count); AudioEngine.water();
+          applyEffects(state.partners[state.activePartner], { calm: 8, energy: -4 });
+          setDialogue(state.activePartner, `¡Regamos ${count} parcelas del jardín! 💧`, '💧 Huerto regado');
+          saveState(); renderUI();
+        } else { AudioEngine.click(); setDialogue(state.activePartner, 'Todas tus plantas ya están hidratadas.', '💧 Listo'); }
+      }
+
+      function harvestAllPlots() {
+        let totalGold = 0, totalXP = 0, count = 0, sfCount = 0;
+        state.plots.forEach((p, idx) => {
+          if (p.crop && p.stage >= 3) {
+            const def = CROPS[p.crop];
+            totalGold += def.sellPrice; totalXP += def.bondXP; count++;
+            if (def.isSunflower) sfCount++;
+            p.crop = null; p.stage = 0; p.watered = false; p.progress = 0;
+            const col = idx % GARDEN_GRID.cols, row = Math.floor(idx / GARDEN_GRID.cols);
+            spawnParticles(GARDEN_GRID.startX + col * GARDEN_GRID.cellW + 18, GARDEN_GRID.startY + row * GARDEN_GRID.cellH + 6, 'coin', 6);
+          }
+        });
+        if (count > 0) {
+          state.gold += totalGold; state.bondXP = clamp(state.bondXP + totalXP, 0, 1000);
+          state.harvestCount = (state.harvestCount || 0) + count;
+          trackMission('harvestMission', count);
+          if (sfCount > 0) trackMission('sunflowersHarvested', sfCount);
+          AudioEngine.coin();
+          setDialogue(state.activePartner, `¡Cosechamos ${count} plantas juntos (+${totalGold}g y +${totalXP} XP)! 🌻✨`, '🧺 ¡Gran cosecha!');
+          saveState(); renderUI();
+        } else { AudioEngine.click(); setDialogue(state.activePartner, 'Aún no hay flores brillando listas para cosechar.', '🌱 Esperando'); }
+      }
+
+      function buyOrToggleShopItem(item) {
+        const owned = state.ownedItems.includes(item.id);
+        if (!owned) {
+          if (state.gold < item.price) { AudioEngine.click(); setDialogue(state.activePartner, `Te faltan ${item.price - state.gold}g para ${item.name}.`, '★ Oro insuficiente'); return; }
+          state.gold -= item.price; state.ownedItems.push(item.id); trackMission('decorBought', 1); AudioEngine.coin();
+          if (item.slot === 'decor') { if (!state.activeDecor.includes(item.id)) state.activeDecor.push(item.id); }
+          else state.roomStyle[item.slot] = item.value;
+          state.scene = 'cottage'; spawnParticles(160, 110, 'sparkle', 10);
+          setDialogue(state.activePartner, `¡Compramos ${item.icon} ${item.name}! Ya luce increíble en nuestra cabaña ♥`, '🛍️ Nueva compra');
+          saveState(); renderUI(); return;
+        }
+        AudioEngine.click();
+        if (item.slot === 'decor') {
+          if (state.activeDecor.includes(item.id)) {
+            state.activeDecor = state.activeDecor.filter(x => x !== item.id);
+            if (item.id === 'record_player' && AudioEngine.vinylPlaying) AudioEngine.toggleVinyl(false);
+            setDialogue(state.activePartner, `Guardamos ${item.name} en el baúl.`, '📦 Guardado');
+          } else { state.activeDecor.push(item.id); state.scene = 'cottage'; setDialogue(state.activePartner, `¡Colocamos ${item.icon} ${item.name}!`, '🏡 Decorado'); }
+        } else { state.roomStyle[item.slot] = item.value; state.scene = 'cottage'; setDialogue(state.activePartner, `¡Estilo cambiado a ${item.icon} ${item.name}!`, '🎨 Estilo'); }
+        saveState(); renderUI();
+      }
+
+      function buySeedPack(cropId) {
+        const def = CROPS[cropId]; if (!def) return;
+        const packCost = def.seedCost * 2;
+        if (state.gold < packCost) { AudioEngine.click(); setDialogue(state.activePartner, `Necesitas ${packCost}g para 2 semillas de ${def.name}.`, '★ Oro insuficiente'); return; }
+        state.gold -= packCost; state.seeds[cropId] = (state.seeds[cropId] || 0) + 2; state.selectedSeed = cropId; AudioEngine.coin();
+        setDialogue(state.activePartner, `¡Compraste 2 semillas de ${def.icon} ${def.name} (${def.sub})!`, '🌻 Semillas');
+        saveState(); renderUI();
+      }
+
+      function performAction(action) {
+        if (action.cost && state.gold < action.cost) { AudioEngine.click(); setDialogue(state.activePartner, `Necesitamos ${action.cost}g para esto.`, '★ Oro insuficiente'); return; }
+        if (action.cost) state.gold -= action.cost;
+        if (action.gold) state.gold += action.gold;
+        state.bondXP = clamp(state.bondXP + (action.bond || 8), 0, 1000);
+
+        if (action.cat === 'carino') trackMission('carinoCount', 1);
+        if (action.cat === 'jugar' || action.cat === 'cuidar') trackMission('cozyFunCount', 1);
+        if (action.id === 'pet_together') trackMission('petCount', 1);
+
+        const selfIdx = state.activePartner, otherIdx = 1 - selfIdx;
+        applyEffects(state.partners[selfIdx], action.effectsSelf);
+        applyEffects(state.partners[otherIdx], action.effectsOther);
+        addMoodlet(state.partners[selfIdx], action.moodlet);
+        addMoodlet(state.partners[otherIdx], action.moodlet);
+
+        if (action.advanceDay) { state.day += 1; state.streak += 1; state.timeIndex = 0; growWateredCrops(true); }
+
+        const c0 = world.chars[selfIdx], c1 = world.chars[otherIdx];
+        c0.sitting = false; c1.sitting = false; c0.sleeping = false; c1.sleeping = false; c0.dancing = false; c1.dancing = false;
+        world.actionTimer = 180;
+
+        if (state.scene === 'cottage') {
+          if (action.pose === 'hug' || action.pose === 'kiss') { c0.tx = 152; c0.ty = 156; c1.tx = 166; c1.ty = 156; c0.hugTimer = 140; c1.hugTimer = 140; spawnParticles(159, 134, 'heart', 9); }
+          else if (action.pose === 'sofa' || action.pose === 'sofa_nap') {
+            c0.tx = 144; c0.ty = 104; c1.tx = 172; c1.ty = 104;
+            setTimeout(() => { if (state.scene !== 'cottage') return; c0.sitting = true; c1.sitting = true; if (action.pose === 'sofa_nap') { c0.sleeping = true; c1.sleeping = true; } }, 900);
+            spawnParticles(158, 86, action.pose === 'sofa_nap' ? 'zzz' : 'heart', 7);
+          } else if (action.pose === 'table') { c0.tx = 128; c0.ty = 146; c1.tx = 192; c1.ty = 146; spawnParticles(160, 128, 'sparkle', 8); }
+          else if (action.pose === 'kitchen') { c0.tx = 254; c0.ty = 124; c1.tx = 270; c1.ty = 132; spawnParticles(278, 102, 'sparkle', 8); }
+          else if (action.pose === 'dance') { c0.tx = 146; c0.ty = 166; c1.tx = 172; c1.ty = 166; c0.dancing = true; c1.dancing = true; c0.hugTimer = 160; c1.hugTimer = 160; spawnParticles(159, 136, 'music', 9); }
+          else if (action.pose === 'pet') { c0.tx = clamp(world.pet.x - 16, 46, 268); c0.ty = clamp(world.pet.y + 4, 114, 184); c1.tx = clamp(world.pet.x + 16, 46, 268); c1.ty = clamp(world.pet.y + 4, 114, 184); spawnParticles(world.pet.x, world.pet.y - 10, 'heart', 8); }
+          else { c0.tx = 144; c0.ty = 114; c1.tx = 174; c1.ty = 114; spawnParticles(160, 90, 'sparkle', 7); }
+        } else {
+          c0.tx = 148; c0.ty = 96; c1.tx = 166; c1.ty = 96; c0.hugTimer = 120; c1.hugTimer = 120;
+          if (action.pose === 'dance') { c0.dancing = true; c1.dancing = true; }
+          spawnParticles(157, 74, action.pose === 'dance' ? 'music' : 'heart', 8);
+        }
+
+        c0.emote = action.emote; c0.emoteTimer = 130; c1.emote = action.emote; c1.emoteTimer = 145;
+        if (AudioEngine[action.sound]) AudioEngine[action.sound]();
+        const line = action.lines[Math.floor(Math.random() * action.lines.length)];
+        setDialogue(otherIdx, line, `${action.icon} ${action.name}`);
+        saveState(); renderUI();
+      }
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 320, y = ((e.clientY - rect.top) / rect.height) * 200;
+
+        if (state.scene === 'garden') {
+          const g = GARDEN_GRID;
+          for (let idx = 0; idx < 12; idx++) {
+            const col = idx % g.cols, row = Math.floor(idx / g.cols);
+            const px0 = g.startX + col * g.cellW, py0 = g.startY + row * g.cellH;
+            if (x >= px0 - 3 && x <= px0 + g.plotW + 3 && y >= py0 - 6 && y <= py0 + g.plotH + 3) {
+              interactPlot(idx, px0 + g.plotW / 2, py0 + g.plotH / 2); return;
+            }
+          }
+          if (x >= 146 && x <= 174 && y >= 50 && y <= 80) { state.scene = 'cottage'; AudioEngine.click(); saveState(false); renderUI(); return; }
+        } else {
+          if (x >= 20 && x <= 74 && y >= 48 && y <= 92) { state.fireLit = !state.fireLit; AudioEngine.click(); saveState(); return; }
+          if (hasDecor('record_player') && x >= 18 && x <= 44 && y >= 100 && y <= 124) { AudioEngine.toggleVinyl(); renderUI(); return; }
+        }
+
+        if (Math.hypot(x - world.pet.x, y - (world.pet.y - 4)) < 16) {
+          AudioEngine.purr(); spawnParticles(world.pet.x, world.pet.y - 12, 'heart', 6);
+          applyEffects(state.partners[state.activePartner], { calm: 8, fun: 6 });
+          state.gold += 4; trackMission('petCount', 1);
+          setDialogue(state.activePartner, `¡${state.petName || 'Tu mascota'} está súper feliz con tus mimos (+4g)!`, '🐾 Mimos');
+          saveState(); renderUI(); return;
+        }
+
+        const otherIdx = 1 - state.activePartner, och = world.chars[otherIdx];
+        if (Math.hypot(x - och.x, y - (och.y - 14)) < 18) { performAction(ACTIONS[0]); return; }
+
+        const actCh = world.chars[state.activePartner];
+        actCh.tx = clamp(x, 26, 294); actCh.ty = clamp(y, state.scene === 'garden' ? 84 : 102, 188);
+        actCh.sitting = false; actCh.sleeping = false; actCh.dancing = false;
+        AudioEngine.click(); spawnParticles(actCh.tx, actCh.ty, 'sparkle', 2);
+      });
+
+      // ============================================================
+      // 8. UI RENDERING
+      // ============================================================
+      function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+      function barColor(val) { return val >= 70 ? '#56b54b' : (val >= 40 ? '#e0a938' : '#d95448'); }
+
+      function renderHearts() {
+        const filled = Math.max(1, Math.min(10, Math.floor(state.bondXP / 100) + 1));
+        let html = '';
+        for (let i = 0; i < 10; i++) html += `<span style="color:${i < filled ? '#ff6275' : '#855336'};font-size:12px;line-height:1;">♥</span>`;
+        document.getElementById('hearts-display').innerHTML = html;
+      }
+
+      function renderPartnerCards() {
+        const container = document.getElementById('partner-cards-container');
+        container.innerHTML = state.partners.map((p, idx) => {
+          const mood = getPartnerMood(p), isAct = idx === state.activePartner;
+          const checkinObj = MOOD_CHECKINS.find(m => m.id === p.checkinMood) || MOOD_CHECKINS[1];
+          return `
+            <div class="parchment-inset p-2 flex items-center gap-2.5 cursor-pointer transition-all ${isAct ? 'ring-2 ring-[#c4682b]' : 'opacity-90 hover:opacity-100'}" data-select-partner="${idx}">
+              <canvas id="mini-portrait-${idx}" width="32" height="32" class="pixel-canvas rounded border-2 border-[#7b461f] bg-[#f8ebd0] shrink-0" style="width:40px;height:40px;"></canvas>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-extrabold text-[#3c1e0c] truncate">${escapeHtml(p.name)} ${isAct ? '★' : ''}</span>
+                  <span class="text-[11px] font-bold px-1.5 py-0.5 rounded" style="background:${mood.color};color:${mood.text};">${mood.label}</span>
+                </div>
+                <div class="flex items-center justify-between mt-1 text-[11px] text-[#6d3e1d]">
+                  <span>Hoy: ${checkinObj.emoji} ${checkinObj.label}</span><span class="pixel-font font-bold">♥ ${p.needs.affection}%</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        state.partners.forEach((p, idx) => renderPortrait(`mini-portrait-${idx}`, p));
+        container.querySelectorAll('[data-select-partner]').forEach(el => el.addEventListener('click', () => {
+          state.activePartner = Number(el.dataset.selectPartner); AudioEngine.click(); saveState(false); renderUI();
+        }));
+      }
+
+      function renderNeeds() {
+        const p = state.partners[state.activePartner], mood = getPartnerMood(p);
+        document.getElementById('active-name').textContent = p.name;
+        const badge = document.getElementById('active-mood-badge');
+        badge.textContent = mood.label; badge.style.background = mood.color; badge.style.color = mood.text;
+        document.getElementById('overall-score').textContent = `Bienestar ${mood.avg}%`;
+        renderPortrait('active-portrait', p);
+        const defs = [{ key: 'affection', label: '❤️ Cariño' }, { key: 'energy', label: '⚡ Energía' }, { key: 'fun', label: '🎵 Diversión' }, { key: 'calm', label: '☕ Calma' }];
+        document.getElementById('needs-bars').innerHTML = defs.map(d => {
+          const val = Math.round(p.needs[d.key]);
+          return `<div><div class="flex justify-between text-[11px] font-bold text-[#5a2f15] mb-0.5"><span>${d.label}</span><span class="pixel-font tabular-nums">${val}%</span></div><div class="pixel-bar-track"><div class="pixel-bar-fill" style="width:${val}%;background:${barColor(val)};"></div></div></div>`;
+        }).join('');
+        const toneMap = { rose: 'bg-[#f8d0d8] text-[#7c1d34] border-[#c46a7d]', green: 'bg-[#d5f0c8] text-[#22571b] border-[#7ab369]', amber: 'bg-[#fae8bc] text-[#75470d] border-[#c99b44]', blue: 'bg-[#d2e7f7] text-[#1f4d75] border-[#6e9ec4]' };
+        const list = p.moodlets && p.moodlets.length ? p.moodlets : [{ icon: '🌿', label: 'A gusto en casa', tone: 'green' }];
+        document.getElementById('moodlets-row').innerHTML = list.map(m => `<span class="text-[11px] font-bold px-2 py-0.5 rounded border ${toneMap[m.tone] || toneMap.green}">${m.icon} ${escapeHtml(m.label)}</span>`).join('');
+      }
+
+      function renderActions() {
+        const grid = document.getElementById('actions-grid');
+        grid.innerHTML = ACTIONS.filter(a => a.cat === state.selectedCategory).map(a => `
+          <button class="pixel-btn p-2 text-left flex flex-col justify-between gap-1" data-action="${a.id}">
+            <div class="flex items-center gap-1.5"><span class="text-base leading-none">${a.icon}</span><span class="text-xs font-extrabold leading-tight">${a.name}</span></div>
+            <span class="text-[11px] font-semibold text-[#7b461f] leading-tight">${a.desc}</span>
+          </button>
+        `).join('');
+        grid.querySelectorAll('[data-action]').forEach(btn => btn.addEventListener('click', () => {
+          const act = ACTIONS.find(x => x.id === btn.dataset.action); if (act) performAction(act);
+        }));
+        document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.toggle('pixel-btn-rose', btn.dataset.cat === state.selectedCategory));
+      }
+
+      function renderMissions() {
+        let readyCount = 0;
+        const list = document.getElementById('missions-list');
+        list.innerHTML = MISSION_DEFS.map(m => {
+          const cur = Math.min(m.target, state.missionProgress[m.metric] || 0);
+          const claimed = state.claimedMissions.includes(m.id);
+          const ready = !claimed && cur >= m.target;
+          if (ready) readyCount++;
+          const pct = Math.round((cur / m.target) * 100);
+          return `
+            <div class="parchment-inset p-2 flex items-center justify-between gap-2 ${claimed ? 'opacity-65' : ''}">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-extrabold text-[#3c1e0c] truncate">${m.icon} ${m.title}</span>
+                  <span class="text-[11px] font-bold pixel-font text-[#7d491c]">${cur}/${m.target}</span>
+                </div>
+                <div class="text-[11px] text-[#754420] leading-tight">${m.desc}</div>
+                <div class="pixel-bar-track" style="height:8px;"><div class="pixel-bar-fill" style="width:${pct}%;background:${claimed ? '#7ab86b' : (ready ? '#f0b830' : '#56b54b')};"></div></div>
+              </div>
+              <div class="shrink-0">
+                ${claimed
+                  ? `<span class="text-[11px] font-bold text-[#3f7a2c] px-2">✓ Lista</span>`
+                  : (ready
+                    ? `<button class="pixel-btn pixel-btn-gold px-2.5 py-1.5 text-xs" data-claim="${m.id}">+${m.rewardGold}g</button>`
+                    : `<span class="text-[11px] font-bold pixel-font text-[#8a5520] block text-right">+${m.rewardGold}g<br>+${m.rewardXP}xp</span>`)
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-claim]').forEach(btn => btn.addEventListener('click', () => {
+          const m = MISSION_DEFS.find(x => x.id === btn.dataset.claim); if (m) claimMission(m);
+        }));
+
+        const badge = document.getElementById('missions-badge');
+        badge.classList.toggle('hidden', readyCount === 0);
+        badge.textContent = String(readyCount);
+        document.getElementById('missions-stats').textContent = `Completadas: ${state.claimedMissions.length}/${MISSION_DEFS.length} · Total histórico: ${state.missionsCompletedTotal || 0}`;
+      }
+
+      function renderGifts() {
+        const other = state.partners[1 - state.activePartner];
+        document.getElementById('gift-target-name').textContent = other.name;
+        document.getElementById('gifts-gold').textContent = state.gold;
+
+        const grid = document.getElementById('gifts-grid');
+        grid.innerHTML = GIFTS.map(g => `
+          <button class="pixel-btn p-2 text-left flex flex-col justify-between gap-1" data-gift="${g.id}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold leading-tight">${g.icon} ${g.name}</span>
+              <span class="text-[11px] font-bold pixel-font text-[#9e5b16] shrink-0">${g.price}g</span>
+            </div>
+            <span class="text-[11px] text-[#784620] leading-tight">${g.desc}</span>
+          </button>
+        `).join('');
+        grid.querySelectorAll('[data-gift]').forEach(btn => btn.addEventListener('click', () => {
+          const g = GIFTS.find(x => x.id === btn.dataset.gift); if (g) sendGift(g);
+        }));
+
+        const showcase = document.getElementById('gift-showcase');
+        const entries = Object.entries(state.giftHistory || {}).filter(([, count]) => count > 0);
+        showcase.innerHTML = entries.length
+          ? entries.map(([gid, count]) => {
+              const g = GIFTS.find(x => x.id === gid);
+              return g ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#fff8ea] border border-[#c89c62] text-[#4d2912]" title="${g.name}">${g.icon} ×${count}</span>` : '';
+            }).join('')
+          : `<span class="text-[11px] text-[#855429] italic">Envía tu primer regalo para empezar su vitrina ♥</span>`;
+      }
+
+      function renderGardenHotbar() {
+        const isGarden = state.scene === 'garden';
+        document.getElementById('garden-hotbar').classList.toggle('hidden', !isGarden);
+        document.getElementById('cottage-hint').classList.toggle('hidden', isGarden);
+        document.getElementById('btn-scene-cottage').classList.toggle('pixel-btn-warm', !isGarden);
+        document.getElementById('btn-scene-garden').classList.toggle('pixel-btn-green', isGarden);
+
+        const sel = document.getElementById('seed-selector');
+        sel.innerHTML = Object.values(CROPS).map(c => {
+          const qty = state.seeds[c.id] || 0, active = state.selectedSeed === c.id;
+          return `<button class="pixel-btn px-1.5 py-1 text-xs ${active ? 'pixel-btn-warm' : ''}" data-seed="${c.id}" title="${c.name} · ${c.sub} (vende ${c.sellPrice}g)">${c.icon}<span class="pixel-font text-[11px]">×${qty}</span></button>`;
+        }).join('');
+        sel.querySelectorAll('[data-seed]').forEach(b => b.addEventListener('click', () => {
+          state.selectedSeed = b.dataset.seed; AudioEngine.click(); renderGardenHotbar();
+        }));
+
+        const curSeed = CROPS[state.selectedSeed] || CROPS.sunflower;
+        document.getElementById('selected-seed-info').textContent = `${curSeed.icon} ${curSeed.name} (${curSeed.sub}) · Vende a ${curSeed.sellPrice}g`;
+        const planted = state.plots.filter(p => p.crop).length;
+        const ripe = state.plots.filter(p => p.crop && p.stage >= 3).length;
+        document.getElementById('garden-summary').textContent = `${planted}/12${ripe ? ` · ✨${ripe} listas` : ''}`;
+      }
+
+      function renderShop() {
+        document.getElementById('shop-gold').textContent = state.gold;
+        document.querySelectorAll('.shop-cat-btn').forEach(b => b.classList.toggle('pixel-btn-warm', b.dataset.shopCat === state.selectedShopCat));
+        const grid = document.getElementById('shop-grid');
+
+        if (state.selectedShopCat === 'sunflowers' || state.selectedShopCat === 'seeds') {
+          const list = Object.values(CROPS).filter(c => state.selectedShopCat === 'sunflowers' ? c.isSunflower : !c.isSunflower);
+          grid.innerHTML = list.map(c => `
+            <div class="parchment-inset p-2 flex flex-col justify-between gap-1.5">
+              <div>
+                <div class="flex items-start justify-between gap-1">
+                  <div class="text-xs font-extrabold text-[#3c1e0c]">${c.icon} ${c.name}</div>
+                  <span class="text-[11px] font-bold pixel-font text-[#4a7a2c]">×${state.seeds[c.id] || 0}</span>
+                </div>
+                <div class="text-[11px] text-[#754420]">${c.sub} · Vende <b>${c.sellPrice}g</b></div>
+              </div>
+              <button class="pixel-btn pixel-btn-green py-1 px-2 text-xs" data-buy-seed="${c.id}">Comprar ×2 (${c.seedCost * 2}g)</button>
+            </div>
+          `).join('');
+          grid.querySelectorAll('[data-buy-seed]').forEach(b => b.addEventListener('click', () => buySeedPack(b.dataset.buySeed)));
+          return;
+        }
+
+        const items = SHOP_ITEMS.filter(i => i.cat === state.selectedShopCat);
+        grid.innerHTML = items.map(item => {
+          const owned = state.ownedItems.includes(item.id);
+          const equipped = item.slot === 'decor' ? hasDecor(item.id) : state.roomStyle[item.slot] === item.value;
+          const btnLabel = !owned ? `Comprar (${item.price}g)` : (equipped ? (item.slot === 'decor' ? '✓ Puesto' : '✓ Activo') : 'Colocar');
+          const btnClass = !owned ? 'pixel-btn-warm' : (equipped ? 'pixel-btn-green' : '');
+          return `
+            <div class="parchment-inset p-2 flex flex-col justify-between gap-1.5">
+              <div><div class="text-xs font-extrabold text-[#3c1e0c]">${item.icon} ${item.name}</div><div class="text-[11px] text-[#754420] leading-snug mt-0.5">${item.desc}</div></div>
+              <button class="pixel-btn ${btnClass} py-1 px-2 text-xs" data-shop-item="${item.id}">${btnLabel}</button>
+            </div>
+          `;
+        }).join('');
+        grid.querySelectorAll('[data-shop-item]').forEach(b => b.addEventListener('click', () => {
+          const it = SHOP_ITEMS.find(x => x.id === b.dataset.shopItem); if (it) buyOrToggleShopItem(it);
+        }));
+      }
+
+      function renderCheckinAndNotes() {
+        const p = state.partners[state.activePartner];
+        document.getElementById('checkin-partner-name').textContent = p.name;
+        const mGrid = document.getElementById('mood-checkin-grid');
+        mGrid.innerHTML = MOOD_CHECKINS.map(m => {
+          const sel = p.checkinMood === m.id;
+          return `<button class="pixel-btn px-1.5 py-1.5 text-xs flex flex-col items-center gap-0.5 ${sel ? 'ring-2 ring-[#c4682b]' : ''}" data-mood="${m.id}" style="${sel ? `background:${m.color};color:${m.text};` : ''}"><span class="text-base leading-none">${m.emoji}</span><span class="text-[11px] font-bold leading-tight">${m.label}</span></button>`;
+        }).join('');
+        mGrid.querySelectorAll('[data-mood]').forEach(btn => btn.addEventListener('click', () => {
+          const m = MOOD_CHECKINS.find(x => x.id === btn.dataset.mood); if (!m) return;
+          p.checkinMood = m.id; applyEffects(p, m.bonus); addMoodlet(p, { icon: m.emoji, label: m.label, tone: 'rose' });
+          const ch = world.chars[state.activePartner]; ch.emote = m.emote; ch.emoteTimer = 130;
+          spawnParticles(ch.x, ch.y - 24, 'heart', 5); AudioEngine.heart();
+          setDialogue(state.activePartner, m.line, `${m.emoji} Ánimo actualizado`); saveState(); renderUI();
+        }));
+        const notesList = document.getElementById('notes-list');
+        notesList.innerHTML = state.notes.length ? state.notes.map(n => `
+          <div class="bg-[#fff8ea] border border-[#cfa772] rounded px-2 py-1.5 text-xs">
+            <div class="flex justify-between text-[11px] font-bold text-[#8a4d20]"><span>💌 ${escapeHtml(n.from)}</span><span class="opacity-75">${escapeHtml(n.time)}</span></div>
+            <p class="text-[#3e2212] mt-0.5 leading-snug">${escapeHtml(n.text)}</p>
+          </div>
+        `).join('') : `<div class="text-xs text-[#8a572c] italic">¡Escribe la primera cartita!</div>`;
+      }
+
+      function renderCustomizer() {
+        const idx = state.editingPartner, p = state.partners[idx];
+        document.getElementById('edit-p0').classList.toggle('pixel-btn-warm', idx === 0);
+        document.getElementById('edit-p1').classList.toggle('pixel-btn-warm', idx === 1);
+        const nameEl = document.getElementById('input-name'); if (document.activeElement !== nameEl) nameEl.value = p.name;
+        const petNameEl = document.getElementById('input-pet-name'); if (document.activeElement !== petNameEl) petNameEl.value = state.petName || 'Mochi';
+        document.getElementById('select-hair-style').value = p.hairStyle || 'short';
+        document.getElementById('select-accessory').value = p.accessory || 'none';
+        document.getElementById('select-outfit-style').value = p.outfitStyle || 'sweater';
+        document.getElementById('select-pet').value = state.petType || 'ginger';
+
+        function buildSwatches(cid, colors, cur, onPick) {
+          const el = document.getElementById(cid);
+          el.innerHTML = colors.map(c => `<button type="button" class="swatch ${cur === c ? 'selected' : ''}" style="background:${c};" data-col="${c}"></button>`).join('');
+          el.querySelectorAll('.swatch').forEach(sw => sw.addEventListener('click', () => { onPick(sw.dataset.col); AudioEngine.click(); saveState(); renderUI(); }));
+        }
+        buildSwatches('swatches-skin', SKIN_TONES, p.skin, c => { p.skin = c; });
+        buildSwatches('swatches-hair', HAIR_COLORS, p.hair, c => { p.hair = c; });
+        buildSwatches('swatches-shirt', SHIRT_COLORS, p.shirt, c => { p.shirt = c; });
+        buildSwatches('swatches-pants', PANTS_COLORS, p.pants || '#435370', c => { p.pants = c; });
+      }
+
+      function renderSyncUI() {
+        const cfg = SyncEngine.cfg;
+        document.getElementById('hud-sync-text').textContent = SyncEngine.statusText;
+        document.getElementById('hud-sync-dot').style.background = SyncEngine.connected ? '#6ad95b' : '#f0715b';
+        const badge = document.getElementById('sync-status-badge');
+        badge.textContent = SyncEngine.statusText;
+        badge.style.background = SyncEngine.connected ? '#d5f0c8' : '#fad4cc';
+        badge.style.color = SyncEngine.connected ? '#1e5918' : '#852418';
+        const rInput = document.getElementById('input-room-code'); if (document.activeElement !== rInput) rInput.value = cfg.roomCode;
+        document.getElementById('select-sync-provider').value = cfg.provider;
+        document.getElementById('sync-firebase-fields').classList.toggle('hidden', cfg.provider !== 'firebase');
+        document.getElementById('sync-supabase-fields').classList.toggle('hidden', cfg.provider !== 'supabase');
+        const fbInput = document.getElementById('input-fb-url'); if (document.activeElement !== fbInput) fbInput.value = cfg.firebaseUrl;
+        const sbUrl = document.getElementById('input-sb-url'); if (document.activeElement !== sbUrl) sbUrl.value = cfg.supabaseUrl;
+        const sbKey = document.getElementById('input-sb-key'); if (document.activeElement !== sbKey) sbKey.value = cfg.supabaseKey;
+        document.getElementById('sync-log').innerHTML = SyncEngine.logs.length ? SyncEngine.logs.map(l => `<div>${escapeHtml(l)}</div>`).join('') : `<div class="opacity-70">Sin eventos recientes.</div>`;
+      }
+
+      function renderUI() {
+        const season = SEASONS[state.seasonIndex], time = TIMES[state.timeIndex];
+        document.getElementById('subtitle-status').textContent = `Día ${state.day} · ${season.icon} ${season.name} · ${time.name}`;
+        document.getElementById('gold-count').textContent = state.gold;
+        document.getElementById('pet-name-hint').textContent = state.petName || 'Mochi';
+        document.getElementById('streak-badge').textContent = `🔥 Racha: ${state.streak}d · 🌻 ${state.harvestCount || 0} cosechas`;
+        document.getElementById('btn-season').textContent = `${season.icon} ${season.name}`;
+        document.getElementById('btn-time').textContent = `${time.icon} Hora`;
+        document.getElementById('btn-sound').textContent = AudioEngine.enabled ? '🔊' : '🔇';
+
+        const vinylBtn = document.getElementById('btn-toggle-music');
+        vinylBtn.classList.toggle('hidden', !hasDecor('record_player'));
+        vinylBtn.classList.toggle('pixel-btn-rose', AudioEngine.vinylPlaying);
+        vinylBtn.textContent = AudioEngine.vinylPlaying ? '🎵 Sonando' : '🎵 Vinilo';
+
+        renderHearts(); renderPartnerCards(); renderNeeds(); renderActions();
+        renderMissions(); renderGifts(); renderGardenHotbar(); renderShop();
+        renderCheckinAndNotes(); renderCustomizer(); renderSyncUI();
+      }
+
+      // ============================================================
+      // 9. EVENT LISTENERS
+      // ============================================================
+      function switchTab(target) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+        ['actions', 'missions', 'gifts', 'shop', 'checkin', 'customize', 'sync'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { switchTab(btn.dataset.tab); AudioEngine.click(); }));
+      document.getElementById('hud-sync-pill').addEventListener('click', () => { switchTab('sync'); AudioEngine.click(); });
+      document.getElementById('btn-sound').addEventListener('click', () => { AudioEngine.toggle(); renderUI(); });
+      document.getElementById('btn-time').addEventListener('click', () => { state.timeIndex = (state.timeIndex + 1) % TIMES.length; AudioEngine.click(); saveState(); renderUI(); });
+      document.getElementById('btn-season').addEventListener('click', () => { state.seasonIndex = (state.seasonIndex + 1) % SEASONS.length; AudioEngine.cozy(); saveState(); renderUI(); });
+
+      document.getElementById('btn-scene-cottage').addEventListener('click', () => {
+        state.scene = 'cottage'; world.chars[0].tx = 126; world.chars[0].ty = 148; world.chars[1].tx = 194; world.chars[1].ty = 148;
+        AudioEngine.click(); saveState(false); renderUI();
+      });
+      document.getElementById('btn-scene-garden').addEventListener('click', () => {
+        state.scene = 'garden'; world.chars[0].tx = 140; world.chars[0].ty = 96; world.chars[1].tx = 176; world.chars[1].ty = 96;
+        AudioEngine.cozy(); saveState(false); renderUI();
+        setDialogue(state.activePartner, '¡Bienvenidos al Jardín de Girasoles! Cultiven las 6 subespecies juntas 🌻🌞🍷🍋🔥🌙', '🌻 Jardín');
+      });
+
+      document.getElementById('btn-toggle-fire').addEventListener('click', () => { state.fireLit = !state.fireLit; AudioEngine.click(); saveState(); });
+      document.getElementById('btn-toggle-music').addEventListener('click', () => { AudioEngine.toggleVinyl(); renderUI(); });
+      document.getElementById('btn-pet-animal').addEventListener('click', () => performAction(ACTIONS.find(a => a.id === 'pet_together')));
+      document.getElementById('btn-water-all').addEventListener('click', waterAllPlots);
+      document.getElementById('btn-harvest-all').addEventListener('click', harvestAllPlots);
+
+      document.getElementById('btn-refresh-missions').addEventListener('click', () => {
+        state.missionProgress = createDefaultMissionProgress();
+        state.claimedMissions = [];
+        AudioEngine.cozy();
+        setDialogue(state.activePartner, '¡Tablón de misiones renovado! Nuevos objetivos listos para ganar oro juntos 🎯', '📜 Misiones');
+        saveState(); renderUI();
+      });
+
+      document.getElementById('btn-switch-partner').addEventListener('click', () => {
+        state.activePartner = 1 - state.activePartner; AudioEngine.click();
+        setDialogue(state.activePartner, `¡Hola! Ahora controlas a ${state.partners[state.activePartner].name}.`, '⇄ Turno');
+        saveState(false); renderUI();
+      });
+
+      document.querySelectorAll('.cat-btn').forEach(btn => btn.addEventListener('click', () => { state.selectedCategory = btn.dataset.cat; AudioEngine.click(); renderActions(); }));
+      document.querySelectorAll('.shop-cat-btn').forEach(btn => btn.addEventListener('click', () => { state.selectedShopCat = btn.dataset.shopCat; AudioEngine.click(); renderShop(); }));
+
+      function sendLoveNote() {
+        const input = document.getElementById('love-note-input'), txt = input.value.trim();
+        if (!txt) return;
+        const sender = state.partners[state.activePartner], otherIdx = 1 - state.activePartner, now = new Date();
+        state.notes.unshift({ from: sender.name, text: txt, time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` });
+        if (state.notes.length > 20) state.notes.pop();
+        input.value = '';
+        applyEffects(state.partners[otherIdx], { affection: 12, calm: 6 });
+        state.gold += 8; state.bondXP = clamp(state.bondXP + 10, 0, 1000); trackMission('notesSent', 1);
+        world.chars[otherIdx].emote = 'note'; world.chars[otherIdx].emoteTimer = 150;
+        spawnParticles(world.chars[otherIdx].x, world.chars[otherIdx].y - 26, 'heart', 6);
+        AudioEngine.note();
+        setDialogue(otherIdx, `¡Recibí tu nota, ${sender.name}! "${txt}" ♥ (+8g)`, '💌 Buzón');
+        saveState(); renderUI();
+      }
+      document.getElementById('btn-send-note').addEventListener('click', sendLoveNote);
+      document.getElementById('love-note-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendLoveNote(); });
+
+      // Customizer
+      document.getElementById('edit-p0').addEventListener('click', () => { state.editingPartner = 0; AudioEngine.click(); renderCustomizer(); });
+      document.getElementById('edit-p1').addEventListener('click', () => { state.editingPartner = 1; AudioEngine.click(); renderCustomizer(); });
+      document.getElementById('input-name').addEventListener('input', e => { state.partners[state.editingPartner].name = e.target.value.trim() || (state.editingPartner === 0 ? 'Pareja 1' : 'Pareja 2'); saveState(); renderPartnerCards(); renderNeeds(); });
+      document.getElementById('input-pet-name').addEventListener('input', e => { state.petName = e.target.value.trim() || 'Mochi'; document.getElementById('pet-name-hint').textContent = state.petName; saveState(); });
+      document.getElementById('select-hair-style').addEventListener('change', e => { state.partners[state.editingPartner].hairStyle = e.target.value; AudioEngine.click(); saveState(); renderUI(); });
+      document.getElementById('select-accessory').addEventListener('change', e => { state.partners[state.editingPartner].accessory = e.target.value; AudioEngine.click(); saveState(); renderUI(); });
+      document.getElementById('select-outfit-style').addEventListener('change', e => { state.partners[state.editingPartner].outfitStyle = e.target.value; AudioEngine.click(); saveState(); renderUI(); });
+      document.getElementById('select-pet').addEventListener('change', e => { state.petType = e.target.value; AudioEngine.purr(); spawnParticles(world.pet.x, world.pet.y - 10, 'heart', 5); saveState(); });
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        if (AudioEngine.vinylPlaying) AudioEngine.toggleVinyl(false);
+        state = createDefaultState(); saveState(); AudioEngine.cozy();
+        setDialogue(1, '¡Partida reiniciada! Bienvenidos a Valle de Dos 🌻♥', '🏡 Nuevo inicio'); renderUI();
+      });
+
+      // Sync
+      document.getElementById('select-sync-provider').addEventListener('change', e => { SyncEngine.updateCfg({ provider: e.target.value }); renderSyncUI(); });
+      document.getElementById('btn-new-room').addEventListener('click', () => { SyncEngine.updateCfg({ roomCode: SyncEngine.genRoomCode() }); SyncEngine.connect(); AudioEngine.click(); });
+      document.getElementById('btn-join-room').addEventListener('click', () => {
+        const code = document.getElementById('input-room-code').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '') || SyncEngine.genRoomCode();
+        SyncEngine.updateCfg({ roomCode: code, provider: document.getElementById('select-sync-provider').value, firebaseUrl: document.getElementById('input-fb-url').value.trim(), supabaseUrl: document.getElementById('input-sb-url').value.trim(), supabaseKey: document.getElementById('input-sb-key').value.trim() });
+        SyncEngine.connect(); SyncEngine.pushState(); AudioEngine.cozy();
+        setDialogue(state.activePartner, `¡Conectados a la sala ${code}!`, '🌐 Sala lista');
+      });
+      document.getElementById('btn-copy-invite').addEventListener('click', () => {
+        const cfg = SyncEngine.cfg, otherSlot = (1 - state.activePartner) + 1;
+        let inviteMsg = `¡Únete a nuestra cabaña en Valle de Dos! ♥ Código de sala: ${cfg.roomCode}`;
+        if (window.location.protocol.startsWith('http')) {
+          const u = new URL(window.location.origin + window.location.pathname);
+          u.searchParams.set('sala', cfg.roomCode); u.searchParams.set('soy', String(otherSlot));
+          if (cfg.provider === 'firebase' && cfg.firebaseUrl.startsWith('http')) u.searchParams.set('fb', cfg.firebaseUrl.trim());
+          inviteMsg = `¡Entra a nuestra cabaña en Valle de Dos! ♥ ${u.toString()}`;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inviteMsg).catch(() => {});
+        AudioEngine.note();
+        setDialogue(state.activePartner, `¡Invitación copiada para la sala ${cfg.roomCode}! ♥`, '📋 Copiado');
+      });
+      document.getElementById('btn-ping-partner').addEventListener('click', () => SyncEngine.sendPing());
+
+      SyncEngine.connect();
+      renderUI();
+      setDialogue(1, '¡Actualización lista! Exploren las 10 misiones 🎯, 12 regalos 🎁, 8 mascotas 🐾, 10 peinados 🎨 y 6 subespecies de girasoles 🌻', '🌻 Valle de Dos 3.0');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
